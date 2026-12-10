@@ -870,6 +870,8 @@
     .inspection-table { min-width: 680px; }
     .inspection-table th { background: #f1f5f9; }
     .inspection-table td { vertical-align: top; }
+    .inspection-table tr.inspection-day-today td { background: #c8f0d2; color: #166534; }
+    .inspection-table tr.inspection-day-tomorrow td { background: #fff1c2; color: #854d0e; }
     .inspection-order-entry { margin: 0.12rem 0; }
     .inspection-action { min-width: 2rem; padding: 0.3rem 0.5rem; }
     @media (max-width: 800px) {
@@ -2589,6 +2591,18 @@ document.getElementById("searchInput").placeholder = t("search");
       return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : value;
     }
 
+    function inspectionDayClass(value) {
+      const parts = (value || "").split("-").map(Number);
+      if (parts.length !== 3 || parts.some(part => !Number.isFinite(part))) return "";
+      const target = Date.UTC(parts[0], parts[1] - 1, parts[2]);
+      const now = new Date();
+      const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+      const daysUntil = Math.round((target - today) / 86400000);
+      if (daysUntil === 0) return "inspection-day-today";
+      if (daysUntil === 1) return "inspection-day-tomorrow";
+      return "";
+    }
+
     function renderInspectionScheduleRows() {
       const body = document.getElementById("inspectionScheduleBody");
       const empty = document.getElementById("inspectionScheduleEmpty");
@@ -2604,7 +2618,7 @@ document.getElementById("searchInput").placeholder = t("search");
         const actions = inspectionCanEdit() ? `
           <button type="button" class="btn btn-ghost inspection-action" data-edit-inspection="${schedule.id}" title="${esc(t("edit"))}">✎</button>
           <button type="button" class="btn btn-ghost inspection-action" data-delete-inspection="${schedule.id}" title="${esc(t("delete"))}">×</button>` : "—";
-        return `<tr>
+        return `<tr class="${inspectionDayClass(schedule.inspection_date)}">
           <td>${esc(formatInspectionDate(schedule.inspection_date))}</td>
           <td>${orders || "—"}</td>
           <td>${esc(schedule.inspector)}</td>
