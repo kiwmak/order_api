@@ -2310,7 +2310,7 @@ def notifications(
     since_id: int = Query(0, ge=0, description="Return items with id > since_id"),
     db: Session = Depends(get_db),
 ):
-    """Poll for new order lines since last seen id (for live notifications)."""
+    """Poll for new orders and inspection schedules happening tomorrow."""
     max_id = db.query(func.max(OrderItem.id)).scalar() or 0
     new_count = 0
     newest = []
@@ -2350,11 +2350,19 @@ def notifications(
         ]
         newest.sort(key=lambda x: x["order_number"], reverse=True)
         new_count = len(newest)
+    tomorrow = datetime.now(VIETNAM_TZ).date() + timedelta(days=1)
+    schedules = db.query(InspectionSchedule).filter(
+        InspectionSchedule.inspection_date == tomorrow
+    ).order_by(InspectionSchedule.id).all()
+    inspection_reminders = _inspection_schedule_payload(schedules, db)
+    for reminder in inspection_reminders:
+        reminder["reminder_key"] = f"{reminder['id']}:{tomorrow.isoformat()}"
     return {
         "max_id": max_id,
         "new_count": new_count,
         "has_new": new_count > 0,
         "items": newest,
+        "inspection_reminders": inspection_reminders,
     }
 
 

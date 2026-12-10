@@ -4060,6 +4060,19 @@ document.getElementById("searchInput").placeholder = t("search");
       localStorage.setItem("order_seen_max_id", String(id));
     }
 
+    function getReminderKeys(storageKey) {
+      try {
+        const values = JSON.parse(localStorage.getItem(storageKey) || "[]");
+        return new Set(Array.isArray(values) ? values.map(String) : []);
+      } catch (error) {
+        return new Set();
+      }
+    }
+
+    function saveReminderKeys(storageKey, values) {
+      localStorage.setItem(storageKey, JSON.stringify(Array.from(values).slice(-250)));
+    }
+
     async function pollNotifications(silent) {
       const since = getSeenMaxId();
       try {
@@ -4068,19 +4081,48 @@ document.getElementById("searchInput").placeholder = t("search");
         const data = await res.json();
         const badge = document.getElementById("notifBadge");
         const list = document.getElementById("notifList");
+        const reminders = data.inspection_reminders || [];
+        const seenReminders = getReminderKeys("order_inspection_reminders_seen");
+        const unreadReminders = reminders.filter(item => !seenReminders.has(item.reminder_key));
+        const notifiedReminders = getReminderKeys("order_inspection_reminders_notified");
+        const freshReminders = unreadReminders.filter(item => !notifiedReminders.has(item.reminder_key));
+        if (freshReminders.length) {
+          freshReminders.forEach(item => notifiedReminders.add(item.reminder_key));
+          saveReminderKeys("order_inspection_reminders_notified", notifiedReminders);
+          showToast(t("inspection_reminder_toast", freshReminders.length), "success");
+        }
+        window._pendingInspectionReminders = unreadReminders;
 
-        if (data.has_new && data.new_count > 0) {
-          badge.textContent = data.new_count > 99 ? "99+" : String(data.new_count);
+        const totalUnread = Number(data.new_count || 0) + unreadReminders.length;
+        if (totalUnread > 0) {
+          badge.textContent = totalUnread > 99 ? "99+" : String(totalUnread);
           badge.classList.add("show");
-          list.innerHTML = data.items.map(x =>
+          const orderNotifications = (data.items || []).map(x =>
             `<div class="notif-item" data-order-number="${esc(x.order_number || "")}" style="cursor:pointer;">
               <strong>${esc(x.order_number || "")}</strong> - ${esc(x.customer_name || "—")} : ${Number(x.item_count || 0)} mã . ${Number(x.total_qty || 0)} hàng
             </div>`
-          ).join("");
+          );
+          const inspectionNotifications = unreadReminders.map(item => `
+            <div class="notif-item" data-inspection-reminder="${esc(item.reminder_key)}">
+              <strong>🗓 ${esc(t("inspection_reminder_title"))}</strong>
+              <div>${esc(formatInspectionDate(item.inspection_date))} · ${esc(item.inspector)}</div>
+              ${(item.orders || []).map(order => `<div>${esc(order.order_number)}${order.customer_name ? ` · ${esc(order.customer_name)}` : ""}</div>`).join("")}
+            </div>`
+          );
+          list.innerHTML = orderNotifications.concat(inspectionNotifications).join("");
           list.querySelectorAll(".notif-item").forEach(item => {
             item.addEventListener("click", () => {
               const orderNumber = item.dataset.orderNumber;
               if (orderNumber) showOrderDetailByNumber(orderNumber);
+            });
+          });
+          list.querySelectorAll("[data-inspection-reminder]").forEach(item => {
+            item.addEventListener("click", () => {
+              const keys = getReminderKeys("order_inspection_reminders_seen");
+              keys.add(item.dataset.inspectionReminder);
+              saveReminderKeys("order_inspection_reminders_seen", keys);
+              document.getElementById("tab-inspections").click();
+              pollNotifications(true);
             });
           });
           if (!silent) {
@@ -4091,9 +4133,7 @@ document.getElementById("searchInput").placeholder = t("search");
           }
         } else {
           badge.classList.remove("show");
-          if (!data.items || !data.items.length) {
-            list.innerHTML = `<div class="notif-empty">${lang === "vi" ? "Không có thông báo mới" : lang === "zh" ? "暂无新通知" : "No new notifications"}</div>`;
-          }
+          list.innerHTML = `<div class="notif-empty">${lang === "vi" ? "Không có thông báo mới" : lang === "zh" ? "暂无新通知" : "No new notifications"}</div>`;
         }
         // Store server max for mark-as-read
         window._serverMaxId = data.max_id || 0;
@@ -4114,6 +4154,9 @@ document.getElementById("searchInput").placeholder = t("search");
     document.getElementById("markReadBtn").addEventListener("click", (e) => {
       e.stopPropagation();
       if (window._serverMaxId) setSeenMaxId(window._serverMaxId);
+      const seenReminders = getReminderKeys("order_inspection_reminders_seen");
+      (window._pendingInspectionReminders || []).forEach(item => seenReminders.add(item.reminder_key));
+      saveReminderKeys("order_inspection_reminders_seen", seenReminders);
       document.getElementById("notifBadge").classList.remove("show");
       document.getElementById("notifList").innerHTML =
         `<div class="notif-empty">${lang === "vi" ? "Đã đánh dấu đã xem" : "Marked as read"}</div>`;

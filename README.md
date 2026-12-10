@@ -9,6 +9,7 @@ Hệ thống quản lý đơn hàng nến (candle orders) — hỗ trợ import 
 - Giao diện web: upload, tìm kiếm, xem chi tiết
 - Tạo, lưu và xem lại phiếu cân giả định theo mã hàng (vỏ cốc, rót lần 1/lần 2, ghi chú)
 - Lịch kiểm hàng: xếp nhiều đơn trong một ngày, quản lý khách kiểm, tìm kiếm và sửa/xóa lịch
+- Nhắc lịch kiểm qua chuông thông báo trước một ngày; có thể đánh dấu đã xem
 - Phiếu cân hiển thị thời gian Việt Nam (UTC+7) và người tạo; thông tin này cũng có trong Excel
 - Quản lý tài khoản và phân quyền Admin / Nhân viên / Chỉ xem
 - Chuyển ngôn ngữ: VI / EN / 中文
@@ -50,6 +51,7 @@ API docs: **http://localhost:8000/docs**
 | `GET`  | `/api/orders/by-number/{order_number}` | Tất cả dòng theo số đơn |
 | `GET` | `/api/inspection-schedules` | Danh sách lịch kiểm hàng (tìm bằng `q`) |
 | `POST` / `PUT` / `DELETE` | `/api/inspection-schedules[/{id}]` | Quản lý lịch kiểm (admin/nhân viên) |
+| `GET` | `/api/notifications` | Đơn mới và lịch kiểm của ngày mai |
 | `GET` | `/api/inspection-inspectors` | Danh sách khách kiểm |
 | `POST` / `DELETE` | `/api/inspection-inspectors[/{id}]` | Quản lý khách kiểm (admin/nhân viên) |
 | `GET`  | `/api/scale-tickets/{item_code}` | Danh sách phiếu cân đã lưu theo mã hàng |

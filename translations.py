@@ -639,9 +639,19 @@ UI_TEXT = {
         "vi": "Có {n} đơn mới"
     },
     "notify_title": {
-        "zh": "新订单通知",
-        "en": "New orders",
-        "vi": "Thông báo đơn mới"
+        "zh": "通知",
+        "en": "Notifications",
+        "vi": "Thông báo"
+    },
+    "inspection_reminder_title": {
+        "zh": "明日验货提醒",
+        "en": "Inspection tomorrow",
+        "vi": "Lịch kiểm hàng ngày mai"
+    },
+    "inspection_reminder_toast": {
+        "zh": "明天有 {n} 个验货日程",
+        "en": "{n} inspection schedule(s) tomorrow",
+        "vi": "Ngày mai có {n} lịch kiểm hàng"
     },
     "mark_read": {
         "zh": "标记已读",
