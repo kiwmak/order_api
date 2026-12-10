@@ -940,7 +940,7 @@ def list_inspection_orders(
 @app.get("/api/inspection-inspectors")
 def list_inspection_inspectors(db: Session = Depends(get_db)):
     return [
-        {"name": inspector.name}
+        {"id": inspector.id, "name": inspector.name}
         for inspector in db.query(InspectionInspector).order_by(InspectionInspector.name).all()
     ]
 
