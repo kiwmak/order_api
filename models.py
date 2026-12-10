@@ -129,6 +129,23 @@ class IPQCTicket(Base):
     updated_at = Column(DateTime, default=datetime.utcnow, nullable=False)
 
 
+class InspectionSchedule(Base):
+    __tablename__ = "inspection_schedules"
+
+    id = Column(Integer, primary_key=True, index=True)
+    inspection_date = Column(Date, nullable=False, index=True)
+    inspector = Column(String(100), nullable=False, index=True)
+    order_numbers = Column(Text, nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+
+
+class InspectionInspector(Base):
+    __tablename__ = "inspection_inspectors"
+
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String(100), nullable=False, unique=True, index=True)
+
+
 class UserAccount(Base):
     __tablename__ = "user_accounts"
     __table_args__ = (
@@ -178,6 +195,18 @@ def init_db():
                     ":standard_wick_length, :updated_by, :updated_at, :updated_by, :updated_at)"
                 ), dict(ticket))
             conn.execute(text("DROP TABLE ipqc_tickets"))
+    db = SessionLocal()
+    try:
+        default_inspectors = ("BV", "HQTS", "Intertek", "Khách tự kiểm", "QIMA", "SGS", "TUV")
+        for name in default_inspectors:
+            if not db.query(InspectionInspector).filter(InspectionInspector.name == name).first():
+                db.add(InspectionInspector(name=name))
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
+    finally:
+        db.close()
     # Ensure product_image can hold base64 data-URIs (Supabase may still be VARCHAR(500))
     try:
         url = str(engine.url)

@@ -393,6 +393,126 @@ UI_TEXT = {
         "en": "AQL Calculator",
         "vi": "Tính AQL"
     },
+    "nav_inspections": {
+        "zh": "验货日程",
+        "en": "Inspection Schedule",
+        "vi": "Lịch kiểm hàng"
+    },
+    "inspection_title": {
+        "zh": "验货日程",
+        "en": "Inspection Schedule",
+        "vi": "Lịch kiểm hàng"
+    },
+    "inspection_subtitle": {
+        "zh": "一个日程可安排多个订单",
+        "en": "Schedule multiple orders in one appointment",
+        "vi": "Một lịch có thể kiểm nhiều đơn hàng cùng lúc"
+    },
+    "inspection_create": {
+        "zh": "安排验货",
+        "en": "Schedule an inspection",
+        "vi": "Đặt lịch kiểm hàng"
+    },
+    "inspection_date": {
+        "zh": "验货日期",
+        "en": "Inspection date",
+        "vi": "Ngày kiểm hàng"
+    },
+    "inspection_customer": {
+        "zh": "验货客户",
+        "en": "Inspector",
+        "vi": "Khách kiểm hàng"
+    },
+    "inspection_choose_customer": {
+        "zh": "-- 选择验货客户 --",
+        "en": "-- Select inspector --",
+        "vi": "-- Chọn khách kiểm hàng --"
+    },
+    "inspection_orders": {
+        "zh": "待验订单",
+        "en": "Orders to inspect",
+        "vi": "Đơn hàng cần kiểm"
+    },
+    "inspection_search_orders": {
+        "zh": "输入订单号或客户名称搜索...",
+        "en": "Search by order number or customer...",
+        "vi": "Gõ mã/tên đơn hàng hoặc khách hàng để tìm..."
+    },
+    "inspection_no_orders": {
+        "zh": "没有符合条件的订单",
+        "en": "No matching orders",
+        "vi": "Không tìm thấy đơn hàng phù hợp"
+    },
+    "inspection_no_selection": {
+        "zh": "尚未选择订单",
+        "en": "No orders selected",
+        "vi": "Chưa chọn đơn hàng"
+    },
+    "inspection_selected_n": {
+        "zh": "已选择 {n} 个订单",
+        "en": "{n} order(s) selected",
+        "vi": "Đã chọn {n} đơn hàng"
+    },
+    "inspection_add": {
+        "zh": "+ 安排",
+        "en": "+ Schedule",
+        "vi": "+ Đặt lịch"
+    },
+    "inspection_save": {
+        "zh": "保存修改",
+        "en": "Save changes",
+        "vi": "Lưu thay đổi"
+    },
+    "inspection_cancel": {
+        "zh": "取消",
+        "en": "Cancel",
+        "vi": "Hủy"
+    },
+    "inspection_inspector_list": {
+        "zh": "验货客户名单",
+        "en": "Inspectors",
+        "vi": "Danh sách khách kiểm hàng"
+    },
+    "inspection_new_inspector": {
+        "zh": "输入新验货客户名称",
+        "en": "Enter a new inspector name",
+        "vi": "Nhập tên khách kiểm hàng mới"
+    },
+    "inspection_add_inspector": {
+        "zh": "+ 添加",
+        "en": "+ Add inspector",
+        "vi": "+ Thêm khách kiểm"
+    },
+    "inspection_list": {
+        "zh": "验货日程列表",
+        "en": "Inspection schedule list",
+        "vi": "Danh sách lịch kiểm hàng"
+    },
+    "inspection_empty": {
+        "zh": "暂无验货日程",
+        "en": "No inspection schedules",
+        "vi": "Chưa có lịch kiểm hàng"
+    },
+    "inspection_search_list": {
+        "zh": "搜索订单或客户名称...",
+        "en": "Search order or customer...",
+        "vi": "Tìm đơn hàng hoặc tên khách..."
+    },
+    "inspection_col_date": {
+        "zh": "验货日期",
+        "en": "Inspection date",
+        "vi": "Ngày kiểm hàng"
+    },
+    "inspection_col_orders": {
+        "zh": "待验订单",
+        "en": "Orders to inspect",
+        "vi": "Đơn hàng cần kiểm"
+    },
+    "inspection_col_inspector": {
+        "zh": "验货客户",
+        "en": "Inspector",
+        "vi": "Khách kiểm hàng"
+    },
     "aql_title": {
         "zh": "ISO 2859-1 单次抽样方案",
         "en": "ISO 2859-1 - Single Sampling Plan",

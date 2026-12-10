@@ -93,6 +93,29 @@ CREATE TABLE IF NOT EXISTS user_accounts (
 CREATE INDEX IF NOT EXISTS ix_user_accounts_id ON user_accounts (id);
 CREATE INDEX IF NOT EXISTS ix_user_accounts_username ON user_accounts (username);
 
+-- Lịch kiểm hàng và danh sách khách kiểm.
+CREATE TABLE IF NOT EXISTS inspection_schedules (
+    id SERIAL PRIMARY KEY,
+    inspection_date DATE NOT NULL,
+    inspector VARCHAR(100) NOT NULL,
+    order_numbers TEXT NOT NULL,
+    created_at TIMESTAMP WITHOUT TIME ZONE DEFAULT (NOW() AT TIME ZONE 'utc') NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS ix_inspection_schedules_inspection_date ON inspection_schedules (inspection_date);
+CREATE INDEX IF NOT EXISTS ix_inspection_schedules_inspector ON inspection_schedules (inspector);
+
+CREATE TABLE IF NOT EXISTS inspection_inspectors (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(100) NOT NULL UNIQUE
+);
+
+CREATE INDEX IF NOT EXISTS ix_inspection_inspectors_name ON inspection_inspectors (name);
+
+INSERT INTO inspection_inspectors (name) VALUES
+    ('BV'), ('HQTS'), ('Intertek'), ('Khách tự kiểm'), ('QIMA'), ('SGS'), ('TUV')
+ON CONFLICT (name) DO NOTHING;
+
 -- (Tùy chọn) Cho phép app đọc/ghi qua role mặc định
 -- GRANT ALL ON order_items TO postgres;
 -- GRANT USAGE, SELECT ON SEQUENCE order_items_id_seq TO postgres;

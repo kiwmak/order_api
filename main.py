@@ -28,7 +28,10 @@ from openpyxl.cell.cell import MergedCell
 from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
 
-from models import init_db, get_db, OrderItem, ScaleTicket, IPQCTicket, UserAccount, SessionLocal
+from models import (
+    init_db, get_db, OrderItem, ScaleTicket, IPQCTicket, InspectionSchedule,
+    InspectionInspector, UserAccount, SessionLocal,
+)
 from importer import parse_excel, rows_to_models
 from translations import FIELD_LABELS, UI_TEXT
 from auth import (
@@ -193,6 +196,16 @@ class OrderItemUpdate(BaseModel):
     outer_box_pack_rate: Optional[int] = None
     inner_box_barcode: Optional[str] = None
     retail_barcode: Optional[str] = None
+
+
+class InspectionScheduleInput(BaseModel):
+    inspection_date: date
+    inspector: str = Field(min_length=1, max_length=100)
+    order_numbers: List[str] = Field(min_items=1, max_items=100)
+
+
+class InspectionInspectorInput(BaseModel):
+    name: str = Field(min_length=1, max_length=100)
 
 
 class ScaleTicketReading(BaseModel):
@@ -895,6 +908,223 @@ def get_order(item_id: int, db: Session = Depends(get_db)):
 def get_by_order_number(order_number: str, db: Session = Depends(get_db)):
     items = db.query(OrderItem).filter(OrderItem.order_number == order_number).all()
     return items
+
+
+# ---------- API: Inspection schedule ----------
+@app.get("/api/inspection-orders")
+def list_inspection_orders(
+    q: Optional[str] = Query(None, max_length=200),
+    db: Session = Depends(get_db),
+):
+    query = db.query(
+        OrderItem.order_number,
+        func.max(OrderItem.customer_name).label("customer_name"),
+    ).filter(
+        OrderItem.order_number.isnot(None),
+        OrderItem.order_number != "",
+    )
+    if q and q.strip():
+        like = f"%{q.strip()}%"
+        query = query.filter(
+            OrderItem.order_number.ilike(like)
+            | OrderItem.customer_name.ilike(like)
+            | OrderItem.item_code.ilike(like)
+            | OrderItem.customer_item_code.ilike(like)
+        )
+    rows = query.group_by(OrderItem.order_number).order_by(
+        OrderItem.order_number.desc()
+    ).limit(500).all()
+    return [{"order_number": row.order_number, "customer_name": row.customer_name} for row in rows]
+
+
+@app.get("/api/inspection-inspectors")
+def list_inspection_inspectors(db: Session = Depends(get_db)):
+    return [
+        {"name": inspector.name}
+        for inspector in db.query(InspectionInspector).order_by(InspectionInspector.name).all()
+    ]
+
+
+@app.post("/api/inspection-inspectors", status_code=201)
+def create_inspection_inspector(
+    body: InspectionInspectorInput,
+    db: Session = Depends(get_db),
+    user: str = Depends(require_roles("admin", "staff")),
+):
+    name = body.name.strip()
+    if not name:
+        raise HTTPException(400, "Inspector name is required")
+    existing = db.query(InspectionInspector).filter(
+        func.lower(InspectionInspector.name) == name.lower()
+    ).first()
+    if existing:
+        raise HTTPException(409, "Inspector already exists")
+    inspector = InspectionInspector(name=name)
+    db.add(inspector)
+    try:
+        db.commit()
+    except IntegrityError as exc:
+        db.rollback()
+        raise HTTPException(409, "Inspector already exists") from exc
+    db.refresh(inspector)
+    return {"id": inspector.id, "name": inspector.name}
+
+
+@app.delete("/api/inspection-inspectors/{inspector_id}")
+def delete_inspection_inspector(
+    inspector_id: int,
+    db: Session = Depends(get_db),
+    user: str = Depends(require_roles("admin", "staff")),
+):
+    inspector = db.query(InspectionInspector).filter(
+        InspectionInspector.id == inspector_id
+    ).first()
+    if not inspector:
+        raise HTTPException(404, "Inspector not found")
+    used = db.query(InspectionSchedule.id).filter(
+        func.lower(InspectionSchedule.inspector) == inspector.name.lower()
+    ).first()
+    if used:
+        raise HTTPException(409, "Inspector is used by an inspection schedule")
+    db.delete(inspector)
+    db.commit()
+    return {"deleted": inspector_id}
+
+
+def _inspection_schedule_order_numbers(schedule: InspectionSchedule) -> List[str]:
+    try:
+        order_numbers = json.loads(schedule.order_numbers)
+    except (TypeError, json.JSONDecodeError) as exc:
+        raise HTTPException(500, "Stored inspection schedule has invalid order data") from exc
+    if not isinstance(order_numbers, list) or not all(isinstance(value, str) for value in order_numbers):
+        raise HTTPException(500, "Stored inspection schedule has invalid order data")
+    return order_numbers
+
+
+def _inspection_schedule_payload(schedules: List[InspectionSchedule], db: Session) -> List[dict]:
+    all_numbers = {
+        order_number
+        for schedule in schedules
+        for order_number in _inspection_schedule_order_numbers(schedule)
+    }
+    customers = {}
+    if all_numbers:
+        rows = db.query(OrderItem.order_number, func.max(OrderItem.customer_name)).filter(
+            OrderItem.order_number.in_(all_numbers)
+        ).group_by(OrderItem.order_number).all()
+        customers = {order_number: customer_name for order_number, customer_name in rows}
+
+    return [
+        {
+            "id": schedule.id,
+            "inspection_date": schedule.inspection_date,
+            "inspector": schedule.inspector,
+            "orders": [
+                {"order_number": number, "customer_name": customers.get(number)}
+                for number in _inspection_schedule_order_numbers(schedule)
+            ],
+            "created_at": schedule.created_at,
+        }
+        for schedule in schedules
+    ]
+
+
+def _validate_inspection_schedule(body: InspectionScheduleInput, db: Session) -> tuple:
+    inspector_name = body.inspector.strip()
+    if not inspector_name:
+        raise HTTPException(400, "Inspector is required")
+    inspector = db.query(InspectionInspector).filter(
+        func.lower(InspectionInspector.name) == inspector_name.lower()
+    ).first()
+    if not inspector:
+        raise HTTPException(400, "Select a valid inspector")
+    order_numbers = list(dict.fromkeys(number.strip() for number in body.order_numbers if number.strip()))
+    if not order_numbers:
+        raise HTTPException(400, "Select at least one order")
+    existing = {
+        number for (number,) in db.query(OrderItem.order_number).filter(
+            OrderItem.order_number.in_(order_numbers)
+        ).distinct().all()
+    }
+    missing = [number for number in order_numbers if number not in existing]
+    if missing:
+        raise HTTPException(400, f"Unknown order number(s): {', '.join(missing[:5])}")
+    return inspector.name, order_numbers
+
+
+@app.get("/api/inspection-schedules")
+def list_inspection_schedules(
+    q: Optional[str] = Query(None, max_length=200),
+    db: Session = Depends(get_db),
+):
+    schedules = db.query(InspectionSchedule).order_by(
+        InspectionSchedule.inspection_date.desc(),
+        InspectionSchedule.id.desc(),
+    ).all()
+    payload = _inspection_schedule_payload(schedules, db)
+    if q and q.strip():
+        term = q.strip().casefold()
+        payload = [
+            item for item in payload
+            if term in item["inspector"].casefold()
+            or any(
+                term in order["order_number"].casefold()
+                or term in (order["customer_name"] or "").casefold()
+                for order in item["orders"]
+            )
+        ]
+    return payload
+
+
+@app.post("/api/inspection-schedules", status_code=201)
+def create_inspection_schedule(
+    body: InspectionScheduleInput,
+    db: Session = Depends(get_db),
+    user: str = Depends(require_roles("admin", "staff")),
+):
+    inspector, order_numbers = _validate_inspection_schedule(body, db)
+    schedule = InspectionSchedule(
+        inspection_date=body.inspection_date,
+        inspector=inspector,
+        order_numbers=json.dumps(order_numbers, ensure_ascii=False),
+    )
+    db.add(schedule)
+    db.commit()
+    db.refresh(schedule)
+    return _inspection_schedule_payload([schedule], db)[0]
+
+
+@app.put("/api/inspection-schedules/{schedule_id}")
+def update_inspection_schedule(
+    schedule_id: int,
+    body: InspectionScheduleInput,
+    db: Session = Depends(get_db),
+    user: str = Depends(require_roles("admin", "staff")),
+):
+    schedule = db.query(InspectionSchedule).filter(InspectionSchedule.id == schedule_id).first()
+    if not schedule:
+        raise HTTPException(404, "Inspection schedule not found")
+    inspector, order_numbers = _validate_inspection_schedule(body, db)
+    schedule.inspection_date = body.inspection_date
+    schedule.inspector = inspector
+    schedule.order_numbers = json.dumps(order_numbers, ensure_ascii=False)
+    db.commit()
+    db.refresh(schedule)
+    return _inspection_schedule_payload([schedule], db)[0]
+
+
+@app.delete("/api/inspection-schedules/{schedule_id}")
+def delete_inspection_schedule(
+    schedule_id: int,
+    db: Session = Depends(get_db),
+    user: str = Depends(require_roles("admin", "staff")),
+):
+    schedule = db.query(InspectionSchedule).filter(InspectionSchedule.id == schedule_id).first()
+    if not schedule:
+        raise HTTPException(404, "Inspection schedule not found")
+    db.delete(schedule)
+    db.commit()
+    return {"deleted": schedule_id}
 
 
 @app.delete("/api/orders")

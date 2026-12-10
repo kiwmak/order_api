@@ -8,6 +8,7 @@ Hệ thống quản lý đơn hàng nến (candle orders) — hỗ trợ import 
 - Lưu trữ SQLite
 - Giao diện web: upload, tìm kiếm, xem chi tiết
 - Tạo, lưu và xem lại phiếu cân giả định theo mã hàng (vỏ cốc, rót lần 1/lần 2, ghi chú)
+- Lịch kiểm hàng: xếp nhiều đơn trong một ngày, quản lý khách kiểm, tìm kiếm và sửa/xóa lịch
 - Phiếu cân hiển thị thời gian Việt Nam (UTC+7) và người tạo; thông tin này cũng có trong Excel
 - Quản lý tài khoản và phân quyền Admin / Nhân viên / Chỉ xem
 - Chuyển ngôn ngữ: VI / EN / 中文
@@ -22,6 +23,8 @@ Tài khoản admin hiện có trong `data/credentials.json` được tự độn
 | Admin | Toàn quyền: quản lý user, nhập/sửa/xóa đơn, phiếu cân, backup và restore |
 | Nhân viên | Xem dữ liệu, lưu/sửa phiếu cân thực tế và xuất Excel phiếu cân |
 | Chỉ xem | Xem dữ liệu và xuất Excel phiếu cân |
+
+Admin và Nhân viên có thể tạo, sửa, xóa lịch kiểm hàng và quản lý danh sách khách kiểm; mọi người dùng đều xem được lịch.
 
 Lưu phiếu cân giả định vẫn không cần đăng nhập; phiếu tạo ẩn danh được ghi người tạo là **Khách**. Ứng dụng tự thêm cột `created_by` khi khởi động nếu bảng phiếu cân đã tồn tại. Nếu database không cho ứng dụng thay đổi schema, chạy phần schema trong `supabase_schema.sql` trước khi khởi động.
 
@@ -45,6 +48,10 @@ API docs: **http://localhost:8000/docs**
 | `GET`  | `/api/orders` | Danh sách đơn (query: `q`, `order_number`, `skip`, `limit`) |
 | `GET`  | `/api/orders/{id}` | Chi tiết 1 dòng |
 | `GET`  | `/api/orders/by-number/{order_number}` | Tất cả dòng theo số đơn |
+| `GET` | `/api/inspection-schedules` | Danh sách lịch kiểm hàng (tìm bằng `q`) |
+| `POST` / `PUT` / `DELETE` | `/api/inspection-schedules[/{id}]` | Quản lý lịch kiểm (admin/nhân viên) |
+| `GET` | `/api/inspection-inspectors` | Danh sách khách kiểm |
+| `POST` / `DELETE` | `/api/inspection-inspectors[/{id}]` | Quản lý khách kiểm (admin/nhân viên) |
 | `GET`  | `/api/scale-tickets/{item_code}` | Danh sách phiếu cân đã lưu theo mã hàng |
 | `POST` | `/api/scale-tickets` | Lưu phiếu cân giả định |
 | `DELETE` | `/api/scale-tickets/{id}` | Xóa phiếu cân (yêu cầu đăng nhập) |

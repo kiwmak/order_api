@@ -787,6 +787,94 @@
       font-weight: 600;
       box-shadow: var(--shadow-sm);
     }
+    .inspection-heading { margin-bottom: 0.9rem; }
+    .inspection-heading h2 { margin-bottom: 0.1rem; }
+    .inspection-subtitle { color: var(--muted); font-size: 0.78rem; }
+    .inspection-top-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: 1rem;
+    }
+    .inspection-card { padding: 1rem; min-width: 0; }
+    .inspection-card-title {
+      padding: 0 0 0.7rem;
+      margin: 0 0 0.8rem;
+      border-bottom: 1px solid var(--border);
+      color: var(--primary-deep);
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+    .inspection-form-fields { display: grid; gap: 0.65rem; }
+    .inspection-field { display: grid; gap: 0.25rem; }
+    .inspection-field label { color: var(--muted); font-size: 0.76rem; font-weight: 600; }
+    .inspection-field input:not([type="checkbox"]), .inspection-field select, .inspection-add-row input {
+      width: 100%;
+      min-height: 2.45rem;
+      padding: 0.45rem 0.65rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font: inherit;
+      background: white;
+    }
+    .inspection-order-options {
+      max-height: 170px;
+      overflow: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.3rem 0.55rem;
+    }
+    .inspection-order-option {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.5rem;
+      padding: 0.28rem 0.1rem;
+      color: var(--text);
+      font-size: 0.78rem;
+    }
+    .inspection-order-option input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      min-height: 16px;
+      flex: 0 0 16px;
+      margin: 0.15rem 0 0;
+      padding: 0;
+      accent-color: var(--primary);
+    }
+    .inspection-order-meta { color: var(--muted); margin-left: 0.3rem; }
+    .inspection-selected-count { min-height: 1.2rem; color: var(--muted); font-size: 0.75rem; }
+    .inspection-form-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    #inspectionCancelEdit[hidden] { display: none; }
+    .inspection-add-row { display: flex; gap: 0.45rem; }
+    .inspection-add-row .btn { flex: 0 0 auto; }
+    .inspection-inspector-list { display: flex; gap: 0.45rem; flex-wrap: wrap; margin-top: 0.8rem; }
+    .inspection-inspector-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.25rem 0.55rem;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: #f8fafc;
+      font-size: 0.75rem;
+    }
+    .inspection-chip-delete {
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--danger);
+      cursor: pointer;
+      font: inherit;
+    }
+    .inspection-table-card { margin-top: 1rem; }
+    .inspection-table-wrap { overflow-x: auto; }
+    .inspection-table { min-width: 680px; }
+    .inspection-table th { background: #f1f5f9; }
+    .inspection-table td { vertical-align: top; }
+    .inspection-order-entry { margin: 0.12rem 0; }
+    .inspection-action { min-width: 2rem; padding: 0.3rem 0.5rem; }
+    @media (max-width: 800px) {
+      .inspection-top-grid { grid-template-columns: 1fr; }
+    }
     .aql-card {
       max-width: 900px;
       margin: 0 auto;
@@ -1128,6 +1216,7 @@
       <div class="nav-tabs">
         <button type="button" data-panel="dashboard" id="tab-dashboard">Dashboard</button>
         <button type="button" data-panel="orders" class="active" id="tab-orders">Orders</button>
+        <button type="button" data-panel="inspections" id="tab-inspections">Inspection Schedule</button>
         <button type="button" data-panel="aql" id="tab-aql">AQL Calculator</button>
       </div>
       <div class="notif-wrap">
@@ -1367,6 +1456,67 @@
       </div>
     </div>
     </div><!-- /panel-orders -->
+
+    <!-- ========== INSPECTION SCHEDULE ========== -->
+    <div class="panel" id="panel-inspections">
+      <div class="inspection-heading">
+        <h2>🗓️ <span id="ui-inspection-title">Inspection Schedule</span></h2>
+        <p class="inspection-subtitle" id="ui-inspection-subtitle">Schedule multiple orders in one appointment</p>
+      </div>
+      <div class="inspection-top-grid">
+        <section class="card inspection-card">
+          <h3 class="inspection-card-title" id="ui-inspection-create">Schedule an inspection</h3>
+          <form id="inspectionScheduleForm" class="inspection-form-fields">
+            <div class="inspection-field">
+              <label for="inspectionDate" id="ui-inspection-date">Inspection date</label>
+              <input type="date" id="inspectionDate" required />
+            </div>
+            <div class="inspection-field">
+              <label for="inspectionInspector" id="ui-inspection-customer">Inspector</label>
+              <select id="inspectionInspector" required></select>
+            </div>
+            <div class="inspection-field">
+              <label for="inspectionOrderSearch" id="ui-inspection-orders">Orders to inspect</label>
+              <input type="search" id="inspectionOrderSearch" />
+              <div id="inspectionOrderOptions" class="inspection-order-options"></div>
+              <div id="inspectionSelectedCount" class="inspection-selected-count"></div>
+            </div>
+            <div class="inspection-form-actions">
+              <button type="submit" class="btn btn-primary auth-only role-only" data-roles="admin,staff" id="inspectionSubmit">+ Schedule</button>
+              <button type="button" class="btn btn-ghost" id="inspectionCancelEdit" hidden>Cancel</button>
+            </div>
+          </form>
+        </section>
+        <section class="card inspection-card">
+          <h3 class="inspection-card-title" id="ui-inspection-inspector-list">Inspectors</h3>
+          <form id="inspectionInspectorForm" class="inspection-add-row auth-only role-only" data-roles="admin,staff">
+            <input type="text" id="inspectionInspectorName" maxlength="100" />
+            <button type="submit" class="btn btn-primary" id="inspectionAddInspector">+ Add inspector</button>
+          </form>
+          <div id="inspectionInspectorList" class="inspection-inspector-list"></div>
+        </section>
+      </div>
+      <section class="card inspection-card inspection-table-card">
+        <div class="toolbar" style="margin-bottom:0.75rem;">
+          <h3 class="inspection-card-title" id="ui-inspection-list" style="border:0;margin:0;padding:0;"></h3>
+          <input type="search" class="search-box" id="inspectionScheduleSearch" style="max-width:320px;" />
+        </div>
+        <div class="inspection-table-wrap">
+          <table class="inspection-table">
+            <thead>
+              <tr>
+                <th id="ui-inspection-col-date">Inspection date</th>
+                <th id="ui-inspection-col-orders">Orders to inspect</th>
+                <th id="ui-inspection-col-inspector">Inspector</th>
+                <th id="ui-inspection-col-actions">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="inspectionScheduleBody"></tbody>
+          </table>
+          <div class="empty" id="inspectionScheduleEmpty" style="display:none;">—</div>
+        </div>
+      </section>
+    </div>
   </main>
 
   <!-- Detail Modal -->
@@ -1504,6 +1654,11 @@
     let ordersPageSize = 100;
     let ordersQuery = "";
     const columnFilters = {};
+    let inspectionOrders = [];
+    let inspectionSchedules = [];
+    let inspectionInspectors = [];
+    let selectedInspectionOrderNumbers = new Set();
+    let editingInspectionId = null;
 
     let authToken = localStorage.getItem("order_token") || "";
     let authUser = localStorage.getItem("order_user") || "";
@@ -1594,6 +1749,8 @@
         showToast("Không thể xác minh quyền đăng nhập. Vui lòng tải lại trang.", "error");
       }
       applyAuthUI();
+      renderInspectionInspectorList();
+      renderInspectionScheduleRows();
     }
 
     // Columns shown in table (key fields) — product_image first
@@ -1771,7 +1928,26 @@ document.getElementById("searchInput").placeholder = t("search");
   if (exportPoSkuBtn) exportPoSkuBtn.onclick = exportPoSkuExcel;
   document.getElementById("tab-dashboard").textContent = t("nav_dashboard");
       document.getElementById("tab-orders").textContent = t("nav_orders");
+  document.getElementById("tab-inspections").textContent = t("nav_inspections");
   document.getElementById("tab-aql").textContent = t("nav_aql");
+  document.getElementById("ui-inspection-title").textContent = t("inspection_title");
+  document.getElementById("ui-inspection-subtitle").textContent = t("inspection_subtitle");
+  document.getElementById("ui-inspection-create").textContent = t("inspection_create");
+  document.getElementById("ui-inspection-date").textContent = t("inspection_date");
+  document.getElementById("ui-inspection-customer").textContent = t("inspection_customer");
+  document.getElementById("ui-inspection-orders").textContent = t("inspection_orders");
+  document.getElementById("inspectionOrderSearch").placeholder = t("inspection_search_orders");
+  document.getElementById("ui-inspection-inspector-list").textContent = t("inspection_inspector_list");
+  document.getElementById("inspectionInspectorName").placeholder = t("inspection_new_inspector");
+  document.getElementById("inspectionAddInspector").textContent = t("inspection_add_inspector");
+  document.getElementById("ui-inspection-list").textContent = t("inspection_list");
+  document.getElementById("inspectionScheduleSearch").placeholder = t("inspection_search_list");
+  document.getElementById("ui-inspection-col-date").textContent = t("inspection_col_date");
+  document.getElementById("ui-inspection-col-orders").textContent = t("inspection_col_orders");
+  document.getElementById("ui-inspection-col-inspector").textContent = t("inspection_col_inspector");
+  document.getElementById("ui-inspection-col-actions").textContent = t("actions");
+  document.getElementById("inspectionSubmit").textContent = editingInspectionId == null ? t("inspection_add") : t("inspection_save");
+  document.getElementById("inspectionCancelEdit").textContent = t("inspection_cancel");
       document.getElementById("ui-chart-customer").textContent = t("chart_customer");
       document.getElementById("ui-chart-item").textContent = t("chart_item");
       document.getElementById("ui-chart-order").textContent = t("chart_order");
@@ -1800,6 +1976,10 @@ document.getElementById("searchInput").placeholder = t("search");
         b.classList.toggle("active", b.dataset.lang === lang);
       });
       renderTable();
+      renderInspectionOrderOptions();
+      renderInspectionInspectorSelect();
+      renderInspectionInspectorList();
+      renderInspectionScheduleRows();
       updatePrintSelectionButton();
       loadDashboard();
     }
@@ -2324,6 +2504,182 @@ document.getElementById("searchInput").placeholder = t("search");
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#39;");
+    }
+
+    function inspectionCanEdit() {
+      return isLoggedIn() && ["admin", "staff"].includes(authRole);
+    }
+
+    function inspectionToday() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    }
+
+    function renderInspectionOrderOptions() {
+      const list = document.getElementById("inspectionOrderOptions");
+      if (!list) return;
+      if (!inspectionOrders.length) {
+        list.innerHTML = `<div style="padding:0.35rem;color:var(--muted);font-size:0.78rem;">${esc(t("inspection_no_orders"))}</div>`;
+        return;
+      }
+      list.innerHTML = inspectionOrders.map(order => {
+        const number = String(order.order_number || "");
+        const checked = selectedInspectionOrderNumbers.has(number) ? "checked" : "";
+        const customer = order.customer_name ? `<span class="inspection-order-meta">${esc(order.customer_name)}</span>` : "";
+        return `<label class="inspection-order-option">
+          <input type="checkbox" value="${esc(number)}" ${checked} />
+          <span><strong>${esc(number)}</strong>${customer}</span>
+        </label>`;
+      }).join("");
+    }
+
+    function updateInspectionSelectedCount() {
+      const count = document.getElementById("inspectionSelectedCount");
+      if (count) count.textContent = selectedInspectionOrderNumbers.size
+        ? t("inspection_selected_n", selectedInspectionOrderNumbers.size)
+        : t("inspection_no_selection");
+    }
+
+    async function loadInspectionOrders(search) {
+      const params = new URLSearchParams();
+      if (search && search.trim()) params.set("q", search.trim());
+      const response = await fetch(`/api/inspection-orders?${params.toString()}`);
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.detail || "Could not load orders");
+      inspectionOrders = data;
+      renderInspectionOrderOptions();
+      updateInspectionSelectedCount();
+    }
+
+    function renderInspectionInspectorSelect() {
+      const select = document.getElementById("inspectionInspector");
+      if (!select) return;
+      const current = select.value;
+      select.innerHTML = `<option value="">${esc(t("inspection_choose_customer"))}</option>` + inspectionInspectors
+        .map(inspector => `<option value="${esc(inspector.name)}">${esc(inspector.name)}</option>`)
+        .join("");
+      if (inspectionInspectors.some(inspector => inspector.name === current)) select.value = current;
+    }
+
+    function renderInspectionInspectorList() {
+      const list = document.getElementById("inspectionInspectorList");
+      if (!list) return;
+      const canEdit = inspectionCanEdit();
+      list.innerHTML = inspectionInspectors.map(inspector => `
+        <span class="inspection-inspector-chip">${esc(inspector.name)}
+          ${canEdit ? `<button type="button" class="inspection-chip-delete" data-delete-inspector="${inspector.id}" aria-label="Remove ${esc(inspector.name)}">×</button>` : ""}
+        </span>`).join("");
+      list.querySelectorAll("[data-delete-inspector]").forEach(button => {
+        button.addEventListener("click", () => deleteInspectionInspector(button.dataset.deleteInspector));
+      });
+    }
+
+    async function loadInspectionInspectors() {
+      const response = await fetch("/api/inspection-inspectors");
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.detail || "Could not load inspectors");
+      inspectionInspectors = data;
+      renderInspectionInspectorSelect();
+      renderInspectionInspectorList();
+    }
+
+    function formatInspectionDate(value) {
+      if (!value) return "—";
+      const parts = value.split("-");
+      return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : value;
+    }
+
+    function renderInspectionScheduleRows() {
+      const body = document.getElementById("inspectionScheduleBody");
+      const empty = document.getElementById("inspectionScheduleEmpty");
+      if (!body || !empty) return;
+      empty.style.display = inspectionSchedules.length ? "none" : "block";
+      empty.textContent = t("inspection_empty");
+      body.innerHTML = inspectionSchedules.map(schedule => {
+        const orders = (schedule.orders || []).map(order => `
+          <div class="inspection-order-entry">
+            <strong>${esc(order.order_number)}</strong>
+            ${order.customer_name ? `<span class="inspection-order-meta">${esc(order.customer_name)}</span>` : ""}
+          </div>`).join("");
+        const actions = inspectionCanEdit() ? `
+          <button type="button" class="btn btn-ghost inspection-action" data-edit-inspection="${schedule.id}" title="${esc(t("edit"))}">✎</button>
+          <button type="button" class="btn btn-ghost inspection-action" data-delete-inspection="${schedule.id}" title="${esc(t("delete"))}">×</button>` : "—";
+        return `<tr>
+          <td>${esc(formatInspectionDate(schedule.inspection_date))}</td>
+          <td>${orders || "—"}</td>
+          <td>${esc(schedule.inspector)}</td>
+          <td><div style="display:flex;gap:0.35rem;">${actions}</div></td>
+        </tr>`;
+      }).join("");
+      body.querySelectorAll("[data-edit-inspection]").forEach(button => {
+        button.addEventListener("click", () => editInspectionSchedule(Number(button.dataset.editInspection)));
+      });
+      body.querySelectorAll("[data-delete-inspection]").forEach(button => {
+        button.addEventListener("click", () => deleteInspectionSchedule(Number(button.dataset.deleteInspection)));
+      });
+    }
+
+    async function loadInspectionSchedules() {
+      const params = new URLSearchParams();
+      const search = document.getElementById("inspectionScheduleSearch").value.trim();
+      if (search) params.set("q", search);
+      const response = await fetch(`/api/inspection-schedules?${params.toString()}`);
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.detail || "Could not load inspection schedules");
+      inspectionSchedules = data;
+      renderInspectionScheduleRows();
+    }
+
+    function resetInspectionForm() {
+      editingInspectionId = null;
+      selectedInspectionOrderNumbers = new Set();
+      document.getElementById("inspectionDate").value = inspectionToday();
+      document.getElementById("inspectionInspector").value = "";
+      document.getElementById("inspectionOrderSearch").value = "";
+      document.getElementById("inspectionCancelEdit").hidden = true;
+      document.getElementById("inspectionSubmit").textContent = t("inspection_add");
+      renderInspectionOrderOptions();
+      updateInspectionSelectedCount();
+      loadInspectionOrders("").catch(error => showToast(error.message, "error"));
+    }
+
+    function editInspectionSchedule(scheduleId) {
+      const schedule = inspectionSchedules.find(item => item.id === scheduleId);
+      if (!schedule) return;
+      editingInspectionId = schedule.id;
+      document.getElementById("inspectionDate").value = schedule.inspection_date;
+      document.getElementById("inspectionInspector").value = schedule.inspector;
+      selectedInspectionOrderNumbers = new Set((schedule.orders || []).map(order => order.order_number));
+      document.getElementById("inspectionCancelEdit").hidden = false;
+      document.getElementById("inspectionSubmit").textContent = t("inspection_save");
+      loadInspectionOrders("").catch(error => showToast(error.message, "error"));
+      updateInspectionSelectedCount();
+      document.getElementById("inspectionScheduleForm").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    async function deleteInspectionSchedule(scheduleId) {
+      if (!window.confirm(lang === "vi" ? "Xóa lịch kiểm hàng này?" : lang === "zh" ? "删除此验货日程？" : "Delete this inspection schedule?")) return;
+      try {
+        const response = await authFetch(`/api/inspection-schedules/${scheduleId}`, { method: "DELETE" });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.detail || "Could not delete schedule");
+        showToast(lang === "vi" ? "Đã xóa lịch kiểm hàng." : "Inspection schedule deleted.");
+        await loadInspectionSchedules();
+      } catch (error) {
+        showToast(error.message || "Could not delete schedule", "error");
+      }
+    }
+
+    async function deleteInspectionInspector(inspectorId) {
+      if (!window.confirm(lang === "vi" ? "Xóa khách kiểm hàng này?" : "Remove this inspector?")) return;
+      try {
+        const response = await authFetch(`/api/inspection-inspectors/${inspectorId}`, { method: "DELETE" });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.detail || "Could not remove inspector");
+        await loadInspectionInspectors();
+      } catch (error) {
+        showToast(error.message || "Could not remove inspector", "error");
+      }
     }
 
     function openLightbox(src) {
@@ -3358,7 +3714,103 @@ document.getElementById("searchInput").placeholder = t("search");
         document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
         document.getElementById("panel-" + btn.dataset.panel).classList.add("active");
         if (btn.dataset.panel === "dashboard") loadDashboard();
+        if (btn.dataset.panel === "inspections") {
+          loadInspectionSchedules().catch(error => showToast(error.message, "error"));
+          loadInspectionOrders(document.getElementById("inspectionOrderSearch").value).catch(error => showToast(error.message, "error"));
+        }
       });
+    });
+    document.getElementById("inspectionOrderOptions").addEventListener("change", event => {
+      const checkbox = event.target.closest('input[type="checkbox"]');
+      if (!checkbox) return;
+      if (checkbox.checked) selectedInspectionOrderNumbers.add(checkbox.value);
+      else selectedInspectionOrderNumbers.delete(checkbox.value);
+      updateInspectionSelectedCount();
+    });
+    let inspectionOrderSearchTimer = null;
+    document.getElementById("inspectionOrderSearch").addEventListener("input", event => {
+      clearTimeout(inspectionOrderSearchTimer);
+      inspectionOrderSearchTimer = setTimeout(() => {
+        loadInspectionOrders(event.target.value).catch(error => showToast(error.message, "error"));
+      }, 250);
+    });
+    let inspectionScheduleSearchTimer = null;
+    document.getElementById("inspectionScheduleSearch").addEventListener("input", () => {
+      clearTimeout(inspectionScheduleSearchTimer);
+      inspectionScheduleSearchTimer = setTimeout(() => {
+        loadInspectionSchedules().catch(error => showToast(error.message, "error"));
+      }, 250);
+    });
+    document.getElementById("inspectionScheduleForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      if (!inspectionCanEdit()) {
+        showToast(t("need_login"), "error");
+        return;
+      }
+      const order_numbers = Array.from(selectedInspectionOrderNumbers);
+      if (!order_numbers.length) {
+        showToast(t("inspection_no_selection"), "error");
+        return;
+      }
+      const button = document.getElementById("inspectionSubmit");
+      button.disabled = true;
+      try {
+        const payload = {
+          inspection_date: document.getElementById("inspectionDate").value,
+          inspector: document.getElementById("inspectionInspector").value,
+          order_numbers,
+        };
+        const url = editingInspectionId == null
+          ? "/api/inspection-schedules"
+          : `/api/inspection-schedules/${editingInspectionId}`;
+        const response = await authFetch(url, {
+          method: editingInspectionId == null ? "POST" : "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await response.json();
+        if (!response.ok) {
+          const detail = Array.isArray(data.detail) ? data.detail.map(issue => issue.msg).join(", ") : data.detail;
+          throw new Error(detail || "Could not save inspection schedule");
+        }
+        showToast(lang === "vi" ? "Đã lưu lịch kiểm hàng." : "Inspection schedule saved.");
+        resetInspectionForm();
+        await loadInspectionSchedules();
+      } catch (error) {
+        showToast(error.message || "Could not save inspection schedule", "error");
+      } finally {
+        button.disabled = false;
+      }
+    });
+    document.getElementById("inspectionCancelEdit").addEventListener("click", resetInspectionForm);
+    document.getElementById("inspectionInspectorForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      if (!inspectionCanEdit()) {
+        showToast(t("need_login"), "error");
+        return;
+      }
+      const input = document.getElementById("inspectionInspectorName");
+      const button = document.getElementById("inspectionAddInspector");
+      button.disabled = true;
+      try {
+        const response = await authFetch("/api/inspection-inspectors", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name: input.value.trim() }),
+        });
+        const data = await response.json();
+        if (!response.ok) {
+          const detail = Array.isArray(data.detail) ? data.detail.map(issue => issue.msg).join(", ") : data.detail;
+          throw new Error(detail || "Could not add inspector");
+        }
+        input.value = "";
+        await loadInspectionInspectors();
+        document.getElementById("inspectionInspector").value = data.name;
+      } catch (error) {
+        showToast(error.message || "Could not add inspector", "error");
+      } finally {
+        button.disabled = false;
+      }
     });
     ["aqlInspectionType", "aqlQuantity", "aqlLevel", "aqlCritical", "aqlMajor", "aqlMinor"].forEach(id => {
       document.getElementById(id).addEventListener("change", updateAqlResults);
@@ -3890,8 +4342,12 @@ document.getElementById("searchInput").placeholder = t("search");
     document.getElementById("editBtn").textContent = t("edit");
     document.getElementById("deleteItemBtn").textContent = t("delete");
     document.getElementById("saveEditBtn").textContent = t("save");
+    document.getElementById("inspectionDate").value = inspectionToday();
     loadOrders();
     loadDashboard();
+    loadInspectionInspectors().catch(error => showToast(error.message, "error"));
+    loadInspectionOrders("").catch(error => showToast(error.message, "error"));
+    loadInspectionSchedules().catch(error => showToast(error.message, "error"));
     // First visit: set seen to current max so existing data doesn't all alert
     (async () => {
       try {
