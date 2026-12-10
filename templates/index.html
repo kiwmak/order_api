@@ -787,7 +787,22 @@
       font-weight: 600;
       box-shadow: var(--shadow-sm);
     }
-    .inspection-heading { margin-bottom: 0.9rem; }
+    .inspection-heading {
+      margin-bottom: 0.9rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .inspection-heading-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .inspection-modal { max-width: 560px; }
+    .inspection-modal .modal-body { padding: 1rem 1.25rem 1.25rem; }
+    .inspection-modal .inspection-order-options { max-height: 260px; }
+    .inspection-inspector-row { display: flex; gap: 0.45rem; }
+    .inspection-inspector-row select { flex: 1 1 auto; min-width: 0; }
+    .inspection-inspector-row .btn { flex: 0 0 auto; padding: 0.35rem 0.75rem; }
+    .inspection-form-actions { justify-content: flex-end; }
     .inspection-heading h2 { margin-bottom: 0.1rem; }
     .inspection-subtitle { color: var(--muted); font-size: 0.78rem; }
     .inspection-top-grid {
@@ -844,7 +859,6 @@
     .inspection-order-meta { color: var(--muted); margin-left: 0.3rem; }
     .inspection-selected-count { min-height: 1.2rem; color: var(--muted); font-size: 0.75rem; }
     .inspection-form-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
-    #inspectionCancelEdit[hidden] { display: none; }
     .inspection-add-row { display: flex; gap: 0.45rem; }
     .inspection-add-row .btn { flex: 0 0 auto; }
     .inspection-inspector-list { display: flex; gap: 0.45rem; flex-wrap: wrap; margin-top: 0.8rem; }
@@ -1549,45 +1563,14 @@
     <!-- ========== INSPECTION SCHEDULE ========== -->
     <div class="panel" id="panel-inspections">
       <div class="inspection-heading">
-        <h2>🗓️ <span id="ui-inspection-title">Inspection Schedule</span></h2>
-        <p class="inspection-subtitle" id="ui-inspection-subtitle">Schedule multiple orders in one appointment</p>
-      </div>
-      <div class="inspection-top-grid">
-        <section class="card inspection-card">
-          <h3 class="inspection-card-title" id="ui-inspection-create">Schedule an inspection</h3>
-          <form id="inspectionScheduleForm" class="inspection-form-fields">
-            <div class="inspection-field">
-              <label for="inspectionDate" id="ui-inspection-date">Inspection date</label>
-              <input type="date" id="inspectionDate" required />
-            </div>
-            <div class="inspection-field">
-              <label for="inspectionInspector" id="ui-inspection-customer">Inspector</label>
-              <select id="inspectionInspector" required></select>
-            </div>
-            <div class="inspection-field">
-              <label for="inspectionOrderSearch" id="ui-inspection-orders">Orders to inspect</label>
-              <input type="search" id="inspectionOrderSearch" />
-              <div id="inspectionOrderOptions" class="inspection-order-options"></div>
-              <div id="inspectionSelectedCount" class="inspection-selected-count"></div>
-            </div>
-            <div class="inspection-field">
-              <label for="inspectionNotes" id="ui-inspection-notes">Notes</label>
-              <textarea id="inspectionNotes" maxlength="2000"></textarea>
-            </div>
-            <div class="inspection-form-actions">
-              <button type="submit" class="btn btn-primary auth-only role-only" data-roles="admin,staff" id="inspectionSubmit">+ Schedule</button>
-              <button type="button" class="btn btn-ghost" id="inspectionCancelEdit" hidden>Cancel</button>
-            </div>
-          </form>
-        </section>
-        <section class="card inspection-card">
-          <h3 class="inspection-card-title" id="ui-inspection-inspector-list">Inspectors</h3>
-          <form id="inspectionInspectorForm" class="inspection-add-row auth-only role-only" data-roles="admin,staff">
-            <input type="text" id="inspectionInspectorName" maxlength="100" />
-            <button type="submit" class="btn btn-primary" id="inspectionAddInspector">+ Add inspector</button>
-          </form>
-          <div id="inspectionInspectorList" class="inspection-inspector-list"></div>
-        </section>
+        <div>
+          <h2>🗓️ <span id="ui-inspection-title">Inspection Schedule</span></h2>
+          <p class="inspection-subtitle" id="ui-inspection-subtitle">Schedule multiple orders in one appointment</p>
+        </div>
+        <div class="inspection-heading-actions">
+          <button type="button" class="btn btn-primary auth-only role-only" data-roles="admin,staff" id="inspectionOpenScheduleModal">+ Schedule an inspection</button>
+          <button type="button" class="btn btn-ghost" id="inspectionOpenInspectorModal">👥 Inspectors</button>
+        </div>
       </div>
       <section class="card inspection-card inspection-table-card">
         <div class="toolbar" style="margin-bottom:0.75rem;">
@@ -1612,6 +1595,62 @@
       </section>
     </div>
   </main>
+
+  <!-- Inspection: schedule form modal -->
+  <div class="modal-overlay inspection-modal-overlay" id="inspectionScheduleModal">
+    <div class="modal inspection-modal" role="dialog" aria-modal="true" aria-labelledby="ui-inspection-create">
+      <div class="modal-header">
+        <h3 id="ui-inspection-create">Schedule an inspection</h3>
+        <button type="button" class="btn btn-ghost" data-close-inspection-modal>✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="inspectionScheduleForm" class="inspection-form-fields">
+          <div class="inspection-field">
+            <label for="inspectionDate" id="ui-inspection-date">Inspection date</label>
+            <input type="date" id="inspectionDate" required />
+          </div>
+          <div class="inspection-field">
+            <label for="inspectionInspector" id="ui-inspection-customer">Inspector</label>
+            <div class="inspection-inspector-row">
+              <select id="inspectionInspector" required></select>
+              <button type="button" class="btn btn-ghost auth-only role-only" data-roles="admin,staff" id="inspectionManageInspectors" title="Inspectors">👥</button>
+            </div>
+          </div>
+          <div class="inspection-field">
+            <label for="inspectionOrderSearch" id="ui-inspection-orders">Orders to inspect</label>
+            <input type="search" id="inspectionOrderSearch" />
+            <div id="inspectionOrderOptions" class="inspection-order-options"></div>
+            <div id="inspectionSelectedCount" class="inspection-selected-count"></div>
+          </div>
+          <div class="inspection-field">
+            <label for="inspectionNotes" id="ui-inspection-notes">Notes</label>
+            <textarea id="inspectionNotes" maxlength="2000"></textarea>
+          </div>
+          <div class="inspection-form-actions">
+            <button type="button" class="btn btn-ghost" id="inspectionCancelEdit">Cancel</button>
+            <button type="submit" class="btn btn-primary auth-only role-only" data-roles="admin,staff" id="inspectionSubmit">+ Schedule</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Inspection: inspector list modal -->
+  <div class="modal-overlay inspection-modal-overlay" id="inspectionInspectorModal">
+    <div class="modal inspection-modal" role="dialog" aria-modal="true" aria-labelledby="ui-inspection-inspector-list">
+      <div class="modal-header">
+        <h3 id="ui-inspection-inspector-list">Inspectors</h3>
+        <button type="button" class="btn btn-ghost" data-close-inspection-modal>✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="inspectionInspectorForm" class="inspection-add-row auth-only role-only" data-roles="admin,staff">
+          <input type="text" id="inspectionInspectorName" maxlength="100" />
+          <button type="submit" class="btn btn-primary" id="inspectionAddInspector">+ Add inspector</button>
+        </form>
+        <div id="inspectionInspectorList" class="inspection-inspector-list"></div>
+      </div>
+    </div>
+  </div>
 
   <!-- Detail Modal -->
   <div class="modal-overlay" id="modal">
@@ -2044,6 +2083,9 @@ document.getElementById("searchInput").placeholder = t("search");
   document.getElementById("ui-inspection-col-actions").textContent = t("actions");
   document.getElementById("inspectionSubmit").textContent = editingInspectionId == null ? t("inspection_add") : t("inspection_save");
   document.getElementById("inspectionCancelEdit").textContent = t("inspection_cancel");
+  document.getElementById("inspectionOpenScheduleModal").textContent = "+ " + t("inspection_create");
+  document.getElementById("inspectionOpenInspectorModal").textContent = "👥 " + t("inspection_inspector_list");
+  document.getElementById("inspectionManageInspectors").title = t("inspection_inspector_list");
       document.getElementById("ui-chart-customer").textContent = t("chart_customer");
       document.getElementById("ui-chart-item").textContent = t("chart_item");
       document.getElementById("ui-chart-order").textContent = t("chart_order");
@@ -2760,7 +2802,6 @@ document.getElementById("searchInput").placeholder = t("search");
       document.getElementById("inspectionInspector").value = "";
       document.getElementById("inspectionNotes").value = "";
       document.getElementById("inspectionOrderSearch").value = "";
-      document.getElementById("inspectionCancelEdit").hidden = true;
       document.getElementById("inspectionSubmit").textContent = t("inspection_add");
       renderInspectionOrderOptions();
       updateInspectionSelectedCount();
@@ -2775,11 +2816,10 @@ document.getElementById("searchInput").placeholder = t("search");
       document.getElementById("inspectionInspector").value = schedule.inspector;
       document.getElementById("inspectionNotes").value = schedule.notes || "";
       selectedInspectionOrderNumbers = new Set((schedule.orders || []).map(order => order.order_number));
-      document.getElementById("inspectionCancelEdit").hidden = false;
       document.getElementById("inspectionSubmit").textContent = t("inspection_save");
       loadInspectionOrders("").catch(error => showToast(error.message, "error"));
       updateInspectionSelectedCount();
-      document.getElementById("inspectionScheduleForm").scrollIntoView({ behavior: "smooth", block: "start" });
+      openInspectionModal("inspectionScheduleModal");
     }
 
     async function deleteInspectionSchedule(scheduleId) {
@@ -2821,10 +2861,24 @@ document.getElementById("searchInput").placeholder = t("search");
       document.body.style.overflow = "";
     }
 
+    function openInspectionModal(id) {
+      document.getElementById(id).classList.add("open");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeInspectionModal(id) {
+      document.getElementById(id).classList.remove("open");
+      if (!document.querySelector(".inspection-modal-overlay.open")) document.body.style.overflow = "";
+      if (id === "inspectionScheduleModal" && editingInspectionId != null) resetInspectionForm();
+    }
+
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
         closeLightbox();
         document.getElementById("modal").classList.remove("open");
+        // Close the top-most inspection modal only
+        const openModals = document.querySelectorAll(".inspection-modal-overlay.open");
+        if (openModals.length) closeInspectionModal(openModals[openModals.length - 1].id);
       }
     });
 
@@ -3901,6 +3955,7 @@ document.getElementById("searchInput").placeholder = t("search");
         }
         showToast(lang === "vi" ? "Đã lưu lịch kiểm hàng." : "Inspection schedule saved.");
         resetInspectionForm();
+        closeInspectionModal("inspectionScheduleModal");
         await loadInspectionSchedules();
       } catch (error) {
         showToast(error.message || "Could not save inspection schedule", "error");
@@ -3908,7 +3963,28 @@ document.getElementById("searchInput").placeholder = t("search");
         button.disabled = false;
       }
     });
-    document.getElementById("inspectionCancelEdit").addEventListener("click", resetInspectionForm);
+    document.getElementById("inspectionCancelEdit").addEventListener("click", () => {
+      resetInspectionForm();
+      closeInspectionModal("inspectionScheduleModal");
+    });
+    document.getElementById("inspectionOpenScheduleModal").addEventListener("click", () => {
+      if (editingInspectionId != null) resetInspectionForm();
+      openInspectionModal("inspectionScheduleModal");
+      setTimeout(() => document.getElementById("inspectionDate").focus(), 50);
+    });
+    document.getElementById("inspectionOpenInspectorModal").addEventListener("click", () => {
+      openInspectionModal("inspectionInspectorModal");
+      setTimeout(() => document.getElementById("inspectionInspectorName").focus(), 50);
+    });
+    document.getElementById("inspectionManageInspectors").addEventListener("click", () => {
+      openInspectionModal("inspectionInspectorModal");
+      setTimeout(() => document.getElementById("inspectionInspectorName").focus(), 50);
+    });
+    document.querySelectorAll(".inspection-modal-overlay").forEach(overlay => {
+      overlay.addEventListener("click", e => {
+        if (e.target === overlay || e.target.closest("[data-close-inspection-modal]")) closeInspectionModal(overlay.id);
+      });
+    });
     document.getElementById("inspectionInspectorForm").addEventListener("submit", async event => {
       event.preventDefault();
       if (!inspectionCanEdit()) {
