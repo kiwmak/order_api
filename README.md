@@ -51,7 +51,8 @@ API docs: **http://localhost:8000/docs**
 | `GET`  | `/api/orders/by-number/{order_number}` | Tất cả dòng theo số đơn |
 | `GET` | `/api/inspection-schedules` | Danh sách lịch kiểm hàng (tìm bằng `q`) |
 | `POST` / `PUT` / `DELETE` | `/api/inspection-schedules[/{id}]` | Quản lý lịch kiểm (admin/nhân viên) |
-| `GET` | `/api/notifications` | Đơn mới và lịch kiểm của ngày mai |
+| `GET` | `/api/notifications` | Thông báo đơn hàng mới |
+| `GET` | `/api/inspection-notifications` | Lịch kiểm hôm nay và ngày mai |
 | `GET` | `/api/inspection-inspectors` | Danh sách khách kiểm |
 | `POST` / `DELETE` | `/api/inspection-inspectors[/{id}]` | Quản lý khách kiểm (admin/nhân viên) |
 | `GET`  | `/api/scale-tickets/{item_code}` | Danh sách phiếu cân đã lưu theo mã hàng |

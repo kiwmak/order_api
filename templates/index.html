@@ -1036,6 +1036,25 @@
       transition: background 0.15s;
     }
     .notif-btn:hover { background: rgba(255,255,255,0.2); }
+    .inspection-notif-btn { color: #fbbf24; }
+    .inspection-float-wrap {
+      position: fixed;
+      right: 1.25rem;
+      bottom: 1.25rem;
+      z-index: 120;
+    }
+    .inspection-float-wrap .inspection-notif-btn {
+      width: 54px;
+      height: 54px;
+      border: 0;
+      border-radius: 50%;
+      background: white;
+      color: #d97706;
+      font-size: 1.35rem;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.2);
+    }
+    .inspection-float-wrap .inspection-notif-btn:hover { background: #fffbeb; }
+    .inspection-float-wrap .notif-badge { border-color: white; }
     .notif-badge {
       position: absolute;
       top: -4px;
@@ -1070,6 +1089,11 @@
       color: var(--text);
     }
     .notif-panel.open { display: block; animation: slideUp 0.15s ease; }
+    .inspection-float-wrap .notif-panel {
+      top: auto;
+      bottom: calc(100% + 0.65rem);
+      right: 0;
+    }
     .notif-panel-header {
       padding: 0.85rem 1rem;
       border-bottom: 1px solid var(--border);
@@ -1091,6 +1115,31 @@
     }
     .notif-item:hover { background: var(--primary-soft); }
     .notif-empty { padding: 1.5rem; text-align: center; color: var(--muted); font-size: 0.85rem; }
+    .inspection-notif-list { padding: 0.6rem; }
+    .inspection-notif-item {
+      padding: 0.65rem 0.7rem;
+      margin-bottom: 0.5rem;
+      border: 1px solid #fde68a;
+      border-radius: 10px;
+      background: #fffbeb;
+      font-size: 0.78rem;
+      color: #334155;
+    }
+    .inspection-notif-item:last-child { margin-bottom: 0; }
+    .inspection-notif-item.is-today { border-color: #fecaca; background: #fff5f5; }
+    .inspection-notif-date {
+      display: inline-block;
+      padding: 0.1rem 0.4rem;
+      margin-right: 0.3rem;
+      border-radius: 999px;
+      background: #b45309;
+      color: white;
+      font-size: 0.68rem;
+      font-weight: 700;
+    }
+    .inspection-notif-item.is-today .inspection-notif-date { background: #dc2626; }
+    .inspection-notif-footer { padding: 0 0.65rem 0.65rem; }
+    .inspection-notif-footer .btn { width: 100%; }
     @media (max-width: 600px) {
       .notif-panel {
         position: fixed;
@@ -1102,6 +1151,18 @@
       }
       .notif-list {
         max-height: calc(100vh - var(--notif-panel-top, 8rem) - 5rem);
+      }
+      .inspection-float-wrap .notif-panel {
+        position: fixed;
+        top: auto;
+        right: 0.75rem;
+        bottom: 5rem;
+        left: 0.75rem;
+        width: auto;
+        max-height: calc(100vh - 6rem);
+      }
+      .inspection-float-wrap .notif-list {
+        max-height: calc(100vh - 12rem);
       }
     }
 
@@ -1256,6 +1317,18 @@
       </div>
     </div>
   </header>
+  <div class="notif-wrap inspection-float-wrap">
+    <button type="button" class="notif-btn inspection-notif-btn" id="inspectionNotifBtn" title="Inspection reminders">🔔<span class="notif-badge" id="inspectionNotifBadge">0</span></button>
+    <div class="notif-panel" id="inspectionNotifPanel">
+      <div class="notif-panel-header">
+        <span id="ui-inspection-notifications">Inspection reminders</span>
+      </div>
+      <div class="notif-list inspection-notif-list" id="inspectionNotifList"><div class="notif-empty">—</div></div>
+      <div class="inspection-notif-footer">
+        <button type="button" class="btn btn-primary" id="openInspectionScheduleBtn">Open inspection schedule</button>
+      </div>
+    </div>
+  </div>
   <div id="guestBanner" style="background:#fef3c7;color:#92400e;padding:0.5rem 1.5rem;font-size:0.85rem;text-align:center;display:none;"></div>
 
   <main>
@@ -1969,8 +2042,12 @@ document.getElementById("searchInput").placeholder = t("search");
       document.getElementById("ui-year-filter").textContent = t("year_filter");
       document.querySelector('#dashYearSelect option[value=""]').textContent = t("all_years");
       document.getElementById("ui-notify-title").textContent = t("notify_title");
+      document.getElementById("ui-inspection-notifications").textContent = t("inspection_notifications_title");
       document.getElementById("ui-refresh").textContent = t("refresh");
       document.getElementById("markReadBtn").textContent = t("mark_read");
+      document.getElementById("openInspectionScheduleBtn").textContent = t("open_inspection_schedule");
+      document.getElementById("notifBtn").title = t("notify_title");
+      document.getElementById("inspectionNotifBtn").title = t("inspection_notifications_title");
       const lb = document.getElementById("loginBtn");
       const lob = document.getElementById("logoutBtn");
       if (lb) lb.textContent = t("login");
@@ -4103,48 +4180,18 @@ document.getElementById("searchInput").placeholder = t("search");
         const data = await res.json();
         const badge = document.getElementById("notifBadge");
         const list = document.getElementById("notifList");
-        const reminders = data.inspection_reminders || [];
-        const seenReminders = getReminderKeys("order_inspection_reminders_seen");
-        const unreadReminders = reminders.filter(item => !seenReminders.has(item.reminder_key));
-        const notifiedReminders = getReminderKeys("order_inspection_reminders_notified");
-        const freshReminders = unreadReminders.filter(item => !notifiedReminders.has(item.reminder_key));
-        if (freshReminders.length) {
-          freshReminders.forEach(item => notifiedReminders.add(item.reminder_key));
-          saveReminderKeys("order_inspection_reminders_notified", notifiedReminders);
-          showToast(t("inspection_reminder_toast", freshReminders.length), "success");
-        }
-        window._pendingInspectionReminders = unreadReminders;
-
-        const totalUnread = Number(data.new_count || 0) + unreadReminders.length;
-        if (totalUnread > 0) {
-          badge.textContent = totalUnread > 99 ? "99+" : String(totalUnread);
+        if (data.new_count > 0) {
+          badge.textContent = data.new_count > 99 ? "99+" : String(data.new_count);
           badge.classList.add("show");
-          const orderNotifications = (data.items || []).map(x =>
+          list.innerHTML = (data.items || []).map(x =>
             `<div class="notif-item" data-order-number="${esc(x.order_number || "")}" style="cursor:pointer;">
               <strong>${esc(x.order_number || "")}</strong> - ${esc(x.customer_name || "—")} : ${Number(x.item_count || 0)} mã . ${Number(x.total_qty || 0)} hàng
             </div>`
-          );
-          const inspectionNotifications = unreadReminders.map(item => `
-            <div class="notif-item" data-inspection-reminder="${esc(item.reminder_key)}">
-              <strong>🗓 ${esc(t("inspection_reminder_title"))}</strong>
-              <div>${esc(formatInspectionDate(item.inspection_date))} · ${esc(item.inspector)}</div>
-              ${(item.orders || []).map(order => `<div>${esc(order.order_number)}${order.customer_name ? ` · ${esc(order.customer_name)}` : ""}</div>`).join("")}
-            </div>`
-          );
-          list.innerHTML = orderNotifications.concat(inspectionNotifications).join("");
+          ).join("");
           list.querySelectorAll(".notif-item").forEach(item => {
             item.addEventListener("click", () => {
               const orderNumber = item.dataset.orderNumber;
               if (orderNumber) showOrderDetailByNumber(orderNumber);
-            });
-          });
-          list.querySelectorAll("[data-inspection-reminder]").forEach(item => {
-            item.addEventListener("click", () => {
-              const keys = getReminderKeys("order_inspection_reminders_seen");
-              keys.add(item.dataset.inspectionReminder);
-              saveReminderKeys("order_inspection_reminders_seen", keys);
-              document.getElementById("tab-inspections").click();
-              pollNotifications(true);
             });
           });
           if (!silent) {
@@ -4164,9 +4211,52 @@ document.getElementById("searchInput").placeholder = t("search");
       }
     }
 
+    async function pollInspectionNotifications() {
+      try {
+        const response = await fetch("/api/inspection-notifications");
+        if (!response.ok) throw new Error("Could not load inspection reminders");
+        const data = await response.json();
+        const items = data.items || [];
+        const notified = getReminderKeys("order_inspection_notifications_notified");
+        const freshTomorrow = items.filter(item =>
+          item.days_until === 1 && !notified.has(item.reminder_key)
+        );
+        if (freshTomorrow.length) {
+          freshTomorrow.forEach(item => notified.add(item.reminder_key));
+          saveReminderKeys("order_inspection_notifications_notified", notified);
+          showToast(t("inspection_reminder_toast", freshTomorrow.length), "success");
+        }
+        const badge = document.getElementById("inspectionNotifBadge");
+        const list = document.getElementById("inspectionNotifList");
+        if (!items.length) {
+          badge.classList.remove("show");
+          list.innerHTML = `<div class="notif-empty">${lang === "vi" ? "Không có lịch kiểm hôm nay hoặc ngày mai" : lang === "zh" ? "今天和明天没有验货日程" : "No inspections today or tomorrow"}</div>`;
+          return;
+        }
+
+        badge.textContent = items.length > 99 ? "99+" : String(items.length);
+        badge.classList.add("show");
+        list.innerHTML = items.map(item => {
+          const isToday = item.days_until === 0;
+          const dayLabel = isToday ? t("inspection_today") : t("inspection_tomorrow");
+          const orders = (item.orders || []).map(order =>
+            `<div>${esc(lang === "vi" ? "PO" : "PO")}: ${esc(order.order_number)}${order.customer_name ? ` (${esc(order.customer_name)})` : ""}</div>`
+          ).join("");
+          return `<div class="inspection-notif-item${isToday ? " is-today" : ""}">
+            <div><span class="inspection-notif-date">${esc(dayLabel)}</span><strong>${esc(formatInspectionDate(item.inspection_date))}</strong></div>
+            <div>${esc(lang === "vi" ? "Khách kiểm" : lang === "zh" ? "验货客户" : "Inspector")}: ${esc(item.inspector)}</div>
+            ${orders}
+          </div>`;
+        }).join("");
+      } catch (error) {
+        console.warn("inspection-notif", error);
+      }
+    }
+
     document.getElementById("notifBtn").addEventListener("click", (e) => {
       e.stopPropagation();
       const panel = document.getElementById("notifPanel");
+      document.getElementById("inspectionNotifPanel").classList.remove("open");
       if (!panel.classList.contains("open") && window.matchMedia("(max-width: 600px)").matches) {
         const buttonBottom = e.currentTarget.getBoundingClientRect().bottom;
         panel.style.setProperty("--notif-panel-top", `${buttonBottom + 10}px`);
@@ -4176,21 +4266,30 @@ document.getElementById("searchInput").placeholder = t("search");
     document.getElementById("markReadBtn").addEventListener("click", (e) => {
       e.stopPropagation();
       if (window._serverMaxId) setSeenMaxId(window._serverMaxId);
-      const seenReminders = getReminderKeys("order_inspection_reminders_seen");
-      (window._pendingInspectionReminders || []).forEach(item => seenReminders.add(item.reminder_key));
-      saveReminderKeys("order_inspection_reminders_seen", seenReminders);
       document.getElementById("notifBadge").classList.remove("show");
       document.getElementById("notifList").innerHTML =
         `<div class="notif-empty">${lang === "vi" ? "Đã đánh dấu đã xem" : "Marked as read"}</div>`;
     });
+    document.getElementById("inspectionNotifBtn").addEventListener("click", (event) => {
+      event.stopPropagation();
+      const panel = document.getElementById("inspectionNotifPanel");
+      document.getElementById("notifPanel").classList.remove("open");
+      panel.classList.toggle("open");
+    });
+    document.getElementById("openInspectionScheduleBtn").addEventListener("click", () => {
+      document.getElementById("inspectionNotifPanel").classList.remove("open");
+      document.getElementById("tab-inspections").click();
+    });
     document.addEventListener("click", (e) => {
       if (!e.target.closest(".notif-wrap")) {
         document.getElementById("notifPanel").classList.remove("open");
+        document.getElementById("inspectionNotifPanel").classList.remove("open");
       }
     });
 
     // Poll every 20s
     setInterval(() => pollNotifications(true), 20000);
+    setInterval(pollInspectionNotifications, 20000);
 
     // ---- Auth UI events ----
     document.getElementById("loginBtn").addEventListener("click", () => {
@@ -4427,6 +4526,7 @@ document.getElementById("searchInput").placeholder = t("search");
     loadInspectionInspectors().catch(error => showToast(error.message, "error"));
     loadInspectionOrders("").catch(error => showToast(error.message, "error"));
     loadInspectionSchedules().catch(error => showToast(error.message, "error"));
+    pollInspectionNotifications();
     // First visit: set seen to current max so existing data doesn't all alert
     (async () => {
       try {

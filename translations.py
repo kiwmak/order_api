@@ -639,9 +639,29 @@ UI_TEXT = {
         "vi": "Có {n} đơn mới"
     },
     "notify_title": {
-        "zh": "通知",
-        "en": "Notifications",
-        "vi": "Thông báo"
+        "zh": "订单通知",
+        "en": "Order notifications",
+        "vi": "Thông báo đơn hàng"
+    },
+    "inspection_notifications_title": {
+        "zh": "验货提醒",
+        "en": "Inspection reminders",
+        "vi": "Nhắc lịch kiểm hàng"
+    },
+    "inspection_today": {
+        "zh": "今天",
+        "en": "TODAY",
+        "vi": "HÔM NAY"
+    },
+    "inspection_tomorrow": {
+        "zh": "明天",
+        "en": "TOMORROW",
+        "vi": "NGÀY MAI"
+    },
+    "open_inspection_schedule": {
+        "zh": "打开验货日程",
+        "en": "Open inspection schedule",
+        "vi": "Mở lịch kiểm hàng"
     },
     "inspection_reminder_title": {
         "zh": "明日验货提醒",

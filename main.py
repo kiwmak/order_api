@@ -2310,7 +2310,7 @@ def notifications(
     since_id: int = Query(0, ge=0, description="Return items with id > since_id"),
     db: Session = Depends(get_db),
 ):
-    """Poll for new orders and inspection schedules happening tomorrow."""
+    """Poll for new order lines since last seen id (for live notifications)."""
     max_id = db.query(func.max(OrderItem.id)).scalar() or 0
     new_count = 0
     newest = []
@@ -2350,20 +2350,30 @@ def notifications(
         ]
         newest.sort(key=lambda x: x["order_number"], reverse=True)
         new_count = len(newest)
-    tomorrow = datetime.now(VIETNAM_TZ).date() + timedelta(days=1)
-    schedules = db.query(InspectionSchedule).filter(
-        InspectionSchedule.inspection_date == tomorrow
-    ).order_by(InspectionSchedule.id).all()
-    inspection_reminders = _inspection_schedule_payload(schedules, db)
-    for reminder in inspection_reminders:
-        reminder["reminder_key"] = f"{reminder['id']}:{tomorrow.isoformat()}"
     return {
         "max_id": max_id,
         "new_count": new_count,
         "has_new": new_count > 0,
         "items": newest,
-        "inspection_reminders": inspection_reminders,
     }
+
+
+@app.get("/api/inspection-notifications")
+def inspection_notifications(db: Session = Depends(get_db)):
+    today = datetime.now(VIETNAM_TZ).date()
+    tomorrow = today + timedelta(days=1)
+    schedules = db.query(InspectionSchedule).filter(
+        InspectionSchedule.inspection_date.in_([today, tomorrow])
+    ).order_by(
+        InspectionSchedule.inspection_date,
+        InspectionSchedule.id,
+    ).all()
+    reminders = _inspection_schedule_payload(schedules, db)
+    for reminder in reminders:
+        days_until = (reminder["inspection_date"] - today).days
+        reminder["days_until"] = days_until
+        reminder["reminder_key"] = f"{reminder['id']}:{reminder['inspection_date'].isoformat()}"
+    return {"items": reminders}
 
 
 # ---------- Run ----------
