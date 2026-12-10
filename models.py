@@ -136,6 +136,7 @@ class InspectionSchedule(Base):
     inspection_date = Column(Date, nullable=False, index=True)
     inspector = Column(String(100), nullable=False, index=True)
     order_numbers = Column(Text, nullable=False)
+    notes = Column(Text, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
 
 
@@ -168,6 +169,8 @@ def init_db():
         if "created_by" not in columns:
             conn.execute(text("ALTER TABLE scale_tickets ADD COLUMN created_by VARCHAR(100)"))
         inspector = inspect(conn)
+        if "notes" not in {column["name"] for column in inspector.get_columns("inspection_schedules")}:
+            conn.execute(text("ALTER TABLE inspection_schedules ADD COLUMN notes TEXT"))
         if inspector.has_table("ipqc_tickets"):
             legacy_columns = {column["name"] for column in inspector.get_columns("ipqc_tickets")}
             required_columns = {

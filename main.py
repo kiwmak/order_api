@@ -202,6 +202,7 @@ class InspectionScheduleInput(BaseModel):
     inspection_date: date
     inspector: str = Field(min_length=1, max_length=100)
     order_numbers: List[str] = Field(min_items=1, max_items=100)
+    notes: Optional[str] = Field(default=None, max_length=2000)
 
 
 class InspectionInspectorInput(BaseModel):
@@ -1019,6 +1020,7 @@ def _inspection_schedule_payload(schedules: List[InspectionSchedule], db: Sessio
             "id": schedule.id,
             "inspection_date": schedule.inspection_date,
             "inspector": schedule.inspector,
+            "notes": schedule.notes,
             "orders": [
                 {"order_number": number, "customer_name": customers.get(number)}
                 for number in _inspection_schedule_order_numbers(schedule)
@@ -1067,6 +1069,7 @@ def list_inspection_schedules(
         payload = [
             item for item in payload
             if term in item["inspector"].casefold()
+            or term in (item["notes"] or "").casefold()
             or any(
                 term in order["order_number"].casefold()
                 or term in (order["customer_name"] or "").casefold()
@@ -1087,6 +1090,7 @@ def create_inspection_schedule(
         inspection_date=body.inspection_date,
         inspector=inspector,
         order_numbers=json.dumps(order_numbers, ensure_ascii=False),
+        notes=(body.notes or "").strip() or None,
     )
     db.add(schedule)
     db.commit()
@@ -1108,6 +1112,7 @@ def update_inspection_schedule(
     schedule.inspection_date = body.inspection_date
     schedule.inspector = inspector
     schedule.order_numbers = json.dumps(order_numbers, ensure_ascii=False)
+    schedule.notes = (body.notes or "").strip() or None
     db.commit()
     db.refresh(schedule)
     return _inspection_schedule_payload([schedule], db)[0]

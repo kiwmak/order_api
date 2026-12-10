@@ -433,6 +433,11 @@ UI_TEXT = {
         "en": "Orders to inspect",
         "vi": "Đơn hàng cần kiểm"
     },
+    "inspection_notes": {
+        "zh": "备注",
+        "en": "Notes",
+        "vi": "Ghi chú"
+    },
     "inspection_search_orders": {
         "zh": "输入订单号或客户名称搜索...",
         "en": "Search by order number or customer...",
@@ -512,6 +517,11 @@ UI_TEXT = {
         "zh": "验货客户",
         "en": "Inspector",
         "vi": "Khách kiểm hàng"
+    },
+    "inspection_col_notes": {
+        "zh": "备注",
+        "en": "Notes",
+        "vi": "Ghi chú"
     },
     "aql_title": {
         "zh": "ISO 2859-1 单次抽样方案",

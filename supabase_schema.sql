@@ -99,8 +99,11 @@ CREATE TABLE IF NOT EXISTS inspection_schedules (
     inspection_date DATE NOT NULL,
     inspector VARCHAR(100) NOT NULL,
     order_numbers TEXT NOT NULL,
+    notes TEXT,
     created_at TIMESTAMP WITHOUT TIME ZONE DEFAULT (NOW() AT TIME ZONE 'utc') NOT NULL
 );
+
+ALTER TABLE inspection_schedules ADD COLUMN IF NOT EXISTS notes TEXT;
 
 CREATE INDEX IF NOT EXISTS ix_inspection_schedules_inspection_date ON inspection_schedules (inspection_date);
 CREATE INDEX IF NOT EXISTS ix_inspection_schedules_inspector ON inspection_schedules (inspector);

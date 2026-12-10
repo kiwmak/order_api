@@ -807,7 +807,7 @@
     .inspection-form-fields { display: grid; gap: 0.65rem; }
     .inspection-field { display: grid; gap: 0.25rem; }
     .inspection-field label { color: var(--muted); font-size: 0.76rem; font-weight: 600; }
-    .inspection-field input:not([type="checkbox"]), .inspection-field select, .inspection-add-row input {
+    .inspection-field input:not([type="checkbox"]), .inspection-field select, .inspection-field textarea, .inspection-add-row input {
       width: 100%;
       min-height: 2.45rem;
       padding: 0.45rem 0.65rem;
@@ -816,6 +816,7 @@
       font: inherit;
       background: white;
     }
+    .inspection-field textarea { min-height: 4.5rem; resize: vertical; }
     .inspection-order-options {
       max-height: 170px;
       overflow: auto;
@@ -867,9 +868,10 @@
     }
     .inspection-table-card { margin-top: 1rem; }
     .inspection-table-wrap { overflow-x: auto; }
-    .inspection-table { min-width: 680px; }
+    .inspection-table { min-width: 760px; }
     .inspection-table th { background: #f1f5f9; }
     .inspection-table td { vertical-align: top; }
+    .inspection-table .inspection-note { min-width: 140px; white-space: pre-wrap; }
     .inspection-table td[rowspan] { vertical-align: middle; }
     .inspection-table tr.inspection-day-today td { background: #c8f0d2; color: #166534; }
     .inspection-table tr.inspection-day-tomorrow td { background: #fff1c2; color: #854d0e; }
@@ -1568,6 +1570,10 @@
               <div id="inspectionOrderOptions" class="inspection-order-options"></div>
               <div id="inspectionSelectedCount" class="inspection-selected-count"></div>
             </div>
+            <div class="inspection-field">
+              <label for="inspectionNotes" id="ui-inspection-notes">Notes</label>
+              <textarea id="inspectionNotes" maxlength="2000"></textarea>
+            </div>
             <div class="inspection-form-actions">
               <button type="submit" class="btn btn-primary auth-only role-only" data-roles="admin,staff" id="inspectionSubmit">+ Schedule</button>
               <button type="button" class="btn btn-ghost" id="inspectionCancelEdit" hidden>Cancel</button>
@@ -1595,6 +1601,7 @@
                 <th id="ui-inspection-col-date">Inspection date</th>
                 <th id="ui-inspection-col-orders">Orders to inspect</th>
                 <th id="ui-inspection-col-inspector">Inspector</th>
+                <th id="ui-inspection-col-notes">Notes</th>
                 <th id="ui-inspection-col-actions">Actions</th>
               </tr>
             </thead>
@@ -2023,6 +2030,7 @@ document.getElementById("searchInput").placeholder = t("search");
   document.getElementById("ui-inspection-date").textContent = t("inspection_date");
   document.getElementById("ui-inspection-customer").textContent = t("inspection_customer");
   document.getElementById("ui-inspection-orders").textContent = t("inspection_orders");
+  document.getElementById("ui-inspection-notes").textContent = t("inspection_notes");
   document.getElementById("inspectionOrderSearch").placeholder = t("inspection_search_orders");
   document.getElementById("ui-inspection-inspector-list").textContent = t("inspection_inspector_list");
   document.getElementById("inspectionInspectorName").placeholder = t("inspection_new_inspector");
@@ -2032,6 +2040,7 @@ document.getElementById("searchInput").placeholder = t("search");
   document.getElementById("ui-inspection-col-date").textContent = t("inspection_col_date");
   document.getElementById("ui-inspection-col-orders").textContent = t("inspection_col_orders");
   document.getElementById("ui-inspection-col-inspector").textContent = t("inspection_col_inspector");
+  document.getElementById("ui-inspection-col-notes").textContent = t("inspection_col_notes");
   document.getElementById("ui-inspection-col-actions").textContent = t("actions");
   document.getElementById("inspectionSubmit").textContent = editingInspectionId == null ? t("inspection_add") : t("inspection_save");
   document.getElementById("inspectionCancelEdit").textContent = t("inspection_cancel");
@@ -2717,6 +2726,7 @@ document.getElementById("searchInput").placeholder = t("search");
             ${index === 0 ? `<td rowspan="${schedules.length}">${esc(formatInspectionDate(inspectionDate))}</td>` : ""}
             <td>${orders || "—"}</td>
             <td>${esc(schedule.inspector)}</td>
+            <td class="inspection-note">${esc(schedule.notes || "—")}</td>
             <td><div style="display:flex;gap:0.35rem;">${actions}</div></td>
           </tr>`;
         }).join("")
@@ -2748,6 +2758,7 @@ document.getElementById("searchInput").placeholder = t("search");
       selectedInspectionOrderNumbers = new Set();
       document.getElementById("inspectionDate").value = inspectionToday();
       document.getElementById("inspectionInspector").value = "";
+      document.getElementById("inspectionNotes").value = "";
       document.getElementById("inspectionOrderSearch").value = "";
       document.getElementById("inspectionCancelEdit").hidden = true;
       document.getElementById("inspectionSubmit").textContent = t("inspection_add");
@@ -2762,6 +2773,7 @@ document.getElementById("searchInput").placeholder = t("search");
       editingInspectionId = schedule.id;
       document.getElementById("inspectionDate").value = schedule.inspection_date;
       document.getElementById("inspectionInspector").value = schedule.inspector;
+      document.getElementById("inspectionNotes").value = schedule.notes || "";
       selectedInspectionOrderNumbers = new Set((schedule.orders || []).map(order => order.order_number));
       document.getElementById("inspectionCancelEdit").hidden = false;
       document.getElementById("inspectionSubmit").textContent = t("inspection_save");
@@ -3871,6 +3883,7 @@ document.getElementById("searchInput").placeholder = t("search");
         const payload = {
           inspection_date: document.getElementById("inspectionDate").value,
           inspector: document.getElementById("inspectionInspector").value,
+          notes: document.getElementById("inspectionNotes").value,
           order_numbers,
         };
         const url = editingInspectionId == null
