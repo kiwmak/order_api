@@ -2,11 +2,11 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Order Management System</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #f0f4f8;
@@ -394,82 +394,7 @@
     @media (max-width: 600px) {
       .detail-grid { grid-template-columns: 1fr; }
       header { padding: 0.9rem 1rem; }
-      main { padding: 1rem 0.75rem calc(5.5rem + env(safe-area-inset-bottom)); }
-      header .nav-tabs { display: none; }
-      header .link-api { display: none; }
-      .mobile-bottom-nav {
-        position: fixed;
-        right: 0;
-        bottom: 0;
-        left: 0;
-        z-index: 70;
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        padding: 0.35rem 0.35rem calc(0.35rem + env(safe-area-inset-bottom));
-        border-top: 1px solid var(--border);
-        background: rgba(255,255,255,0.97);
-        box-shadow: 0 -4px 20px rgba(15,23,42,0.08);
-        backdrop-filter: blur(12px);
-      }
-      .mobile-nav-item {
-        display: flex;
-        min-width: 0;
-        min-height: 3.25rem;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 0.1rem;
-        border: 0;
-        border-radius: 0.7rem;
-        background: transparent;
-        color: var(--muted);
-        cursor: pointer;
-        font: inherit;
-      }
-      .mobile-nav-item.active { color: var(--primary-deep); background: var(--primary-soft); }
-      .mobile-nav-icon {
-        display: flex;
-        width: 1.65rem;
-        height: 1.65rem;
-        align-items: center;
-        justify-content: center;
-        border-radius: 0.55rem;
-        transition: transform 0.15s ease, box-shadow 0.15s ease;
-      }
-      .mobile-nav-icon svg { width: 1.2rem; height: 1.2rem; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; }
-      .mobile-nav-item:nth-child(1) .mobile-nav-icon { color: #2563eb; background: #dbeafe; }
-      .mobile-nav-item:nth-child(2) .mobile-nav-icon { color: #7c3aed; background: #ede9fe; }
-      .mobile-nav-item:nth-child(3) .mobile-nav-icon { color: #059669; background: #d1fae5; }
-      .mobile-nav-item:nth-child(4) .mobile-nav-icon { color: #ea580c; background: #ffedd5; }
-      .mobile-nav-item.active .mobile-nav-icon { transform: translateY(-1px) scale(1.06); box-shadow: 0 2px 6px rgba(15,23,42,0.14); }
-      .mobile-nav-label { max-width: 100%; overflow: hidden; font-size: 0.68rem; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
-      .mobile-more-menu {
-        position: fixed;
-        right: 0.6rem;
-        bottom: calc(4.35rem + env(safe-area-inset-bottom));
-        z-index: 71;
-        display: block;
-        min-width: 11rem;
-        padding: 0.35rem;
-        border: 1px solid var(--border);
-        border-radius: 0.85rem;
-        background: white;
-        box-shadow: var(--shadow-lg);
-      }
-      .mobile-more-menu[hidden] { display: none; }
-      .mobile-more-menu button {
-        width: 100%;
-        padding: 0.7rem 0.8rem;
-        border: 0;
-        border-radius: 0.55rem;
-        background: transparent;
-        color: var(--text);
-        cursor: pointer;
-        font: inherit;
-        text-align: left;
-      }
-      .mobile-more-menu button:hover,
-      .mobile-more-menu button.active { background: var(--primary-soft); color: var(--primary-deep); }
+      main { padding: 1rem 0.75rem 2rem; }
     }
     .detail-item {
       display: grid;
@@ -862,10 +787,6 @@
       font-weight: 600;
       box-shadow: var(--shadow-sm);
     }
-    @media (min-width: 601px) {
-      .mobile-bottom-nav,
-      .mobile-more-menu { display: none; }
-    }
     .inspection-heading {
       margin-bottom: 0.9rem;
       display: flex;
@@ -1236,7 +1157,6 @@
     .inspection-notif-footer { padding: 0 0.65rem 0.65rem; }
     .inspection-notif-footer .btn { width: 100%; }
     @media (max-width: 600px) {
-      .inspection-float-wrap { bottom: calc(4.5rem + env(safe-area-inset-bottom)); }
       .notif-panel {
         position: fixed;
         top: var(--notif-panel-top, 8rem);
@@ -1252,7 +1172,7 @@
         position: fixed;
         top: auto;
         right: 0.75rem;
-        bottom: calc(4.35rem + env(safe-area-inset-bottom));
+        bottom: 5rem;
         left: 0.75rem;
         width: auto;
         max-height: calc(100vh - 6rem);
@@ -1374,6 +1294,100 @@
       background: white;
       color: var(--text);
     }
+
+    /* ===== Bố cục mới, giữ màu cũ ===== */
+    body { font-family: "Be Vietnam Pro", -apple-system, "Segoe UI", "Noto Sans SC", sans-serif; }
+    .toast:not(.show) { opacity: 0; visibility: hidden; }
+    #bottomNav, #moreSheet, #moreBackdrop { display: none; }
+
+    /* ===== Điện thoại ===== */
+    @media (max-width: 760px) {
+      body { padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px)); }
+      header { padding: calc(.6rem + env(safe-area-inset-top, 0px)) .9rem .7rem; flex-wrap: nowrap; }
+      header > div:first-child { min-width: 0; }
+      header h1 { font-size: 1rem; }
+      header p, header .nav-tabs { display: none; }
+      header > div:last-child { flex-wrap: nowrap !important; gap: .5rem !important; }
+      main { padding: .75rem .6rem 5rem; }
+      .card { padding: .9rem .75rem; }
+      input, select, textarea, .search-box { font-size: 16px !important; }
+      .btn { min-height: 2.6rem; }
+      .kpi-grid { grid-template-columns: 1fr 1fr; gap: .6rem; }
+      .kpi-card { padding: .8rem; }
+      .kpi-card .kpi-value { font-size: 1.3rem; overflow-wrap: anywhere; }
+      .chart-card { min-width: 0; }
+      .charts-grid { grid-template-columns: minmax(0, 1fr); }
+      #panel-orders .toolbar { display: grid; grid-template-columns: 1fr 1fr; }
+      #panel-orders .toolbar .search-box, #panel-orders .toolbar .stats { grid-column: 1 / -1; min-width: 0; }
+      #panel-orders .toolbar .stats { justify-self: start; }
+      #printPoSkuBtn { margin-left: 0 !important; }
+
+      /* Đơn hàng và lịch kiểm: mỗi dòng thành một thẻ */
+      #panel-orders .table-wrap, .inspection-table-wrap { max-height: none; overflow: visible; border: 0; background: none; }
+      #panel-orders table, #panel-orders thead, #panel-orders tbody,
+      .inspection-table, .inspection-table tbody { display: block; width: 100%; min-width: 0; }
+      #theadRow { display: flex; overflow-x: auto; gap: .4rem; padding-bottom: .5rem; }
+      #theadRow th { display: flex; align-items: center; flex: 0 0 auto; position: static; border: 1px solid var(--border); border-radius: 8px; padding: .4rem .6rem; }
+      #theadRow th:last-child { display: none; }
+      #theadRow .column-filter-btn { width: 2rem; height: 2rem; flex-basis: 2rem; }
+      #tbody tr { display: grid; grid-template-columns: 76px minmax(0, 1fr); column-gap: .7rem; align-content: start; position: relative; border: 1px solid var(--border); border-radius: 12px; background: #fff; padding: .75rem; margin-bottom: .6rem; }
+      #tbody td { display: block; grid-column: 2; border: 0; padding: .1rem 0; background: none !important; overflow-wrap: anywhere; }
+      #tbody td::before { content: attr(data-label) ": "; color: var(--muted); font-size: .75rem; }
+      #tbody td.c-check, #tbody td.c-img, #tbody td.c-act, #tbody td.c-order { grid-column: 1; }
+      #tbody td.c-check::before, #tbody td.c-img::before, #tbody td.c-act::before, #tbody td.c-order::before { content: none; }
+      #tbody td.c-order { grid-column: 1 / -1; grid-row: 1; font-weight: 700; font-size: 1rem; color: var(--primary-deep); padding: 0 2.5rem .4rem 0; }
+      #tbody td.c-check { position: absolute; top: .7rem; right: .75rem; }
+      #tbody td.c-check input { width: 1.4rem; height: 1.4rem; }
+      #tbody td.c-img { grid-row: 2 / span 5; }
+      #tbody td.c-img .thumb, #tbody td.c-img .thumb-placeholder { width: 76px; height: 76px; }
+      #tbody td.c-act { grid-column: 1 / -1; padding-top: .5rem; }
+      #tbody td.c-act .btn { width: 100%; }
+
+      .inspection-table thead { display: none; }
+      .inspection-table tr { display: block; border: 1px solid var(--border); border-radius: 10px; margin-bottom: .5rem; background: #fff; overflow: hidden; }
+      .inspection-table td { display: block; border: 0; padding: .3rem .75rem; }
+      .inspection-table td::before { content: attr(data-label) ": "; color: var(--muted); font-size: .75rem; }
+      .inspection-table td.c-date { font-weight: 700; padding-top: .6rem; }
+      .inspection-table td.c-date::before { content: none; }
+      .inspection-action { min-width: 2.8rem; }
+      #inspectionScheduleSearch { max-width: none !important; }
+
+      /* Hộp thoại trượt từ dưới lên */
+      .modal-overlay { align-items: flex-end; padding: 0; }
+      .modal { max-width: 100% !important; max-height: 94dvh; border-radius: 16px 16px 0 0; padding-bottom: env(safe-area-inset-bottom, 0px); }
+      .modal-header { flex-wrap: wrap; gap: .5rem; padding: .75rem .85rem; }
+      .modal-header > div { flex-wrap: wrap; justify-content: flex-end; }
+      .modal-body { padding: .8rem .75rem 1.25rem; }
+      .pager, .pager-controls { justify-content: center; }
+      .toast { left: .75rem; right: .75rem; max-width: none; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); transform: translateY(20px); opacity: 0; visibility: hidden; }
+      .toast.show { transform: translateY(0); opacity: 1; visibility: visible; }
+      .aql-results { min-width: 0; font-size: .8rem; overflow-wrap: anywhere; }
+      .inspection-float-wrap { z-index: 80; right: .75rem; bottom: calc(78px + env(safe-area-inset-bottom, 0px)); }
+      .inspection-float-wrap .inspection-notif-btn { width: 46px; height: 46px; }
+      .inspection-float-wrap .notif-panel { bottom: calc(136px + env(safe-area-inset-bottom, 0px)); max-height: calc(100dvh - 160px); }
+
+      /* Menu dưới */
+      #bottomNav { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); position: fixed; left: 0; right: 0; bottom: 0; z-index: 90; background: #fff; border-top: 1px solid var(--border); padding-bottom: env(safe-area-inset-bottom, 0px); }
+      #bottomNav button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; height: 62px; border: 0; border-top: 3px solid transparent; background: none; font: inherit; font-size: .68rem; color: var(--muted); cursor: pointer; }
+      #bottomNav button.active { color: var(--primary-deep); border-top-color: var(--primary); font-weight: 700; }
+      #bottomNav svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+      /* Ico nhiều màu; mục đang chọn được tô đậm */
+      #bottomNav button { --c: #2563eb; --bg: #dbeafe; }
+      #bottomNav button[data-go="dashboard"] { --c: #7c3aed; --bg: #ede9fe; }
+      #bottomNav button[data-go="inspections"] { --c: #ea580c; --bg: #ffedd5; }
+      #bottomNav button[data-go="aql"] { --c: #059669; --bg: #d1fae5; }
+      #bottomNav #moreBtn { --c: #db2777; --bg: #fce7f3; }
+      #bottomNav svg { box-sizing: content-box; width: 21px; height: 21px; padding: 5px 9px; border-radius: 12px; color: var(--c); background: var(--bg); stroke-width: 2; }
+      #bottomNav button.active { color: var(--c); border-top-color: var(--c); }
+      #bottomNav button.active svg { color: #fff; background: var(--c); }
+      #moreBackdrop.open { display: block; position: fixed; inset: 0; z-index: 88; background: rgba(10,30,28,.45); }
+      #moreSheet.open { display: flex; flex-direction: column; gap: .6rem; position: fixed; left: 0; right: 0; bottom: calc(62px + env(safe-area-inset-bottom, 0px)); z-index: 89; max-height: 70dvh; overflow-y: auto; padding: 1rem; background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 45%, #2563eb 100%); color: #fff; border-radius: 16px 16px 0 0; }
+      #moreSheet .btn { width: 100%; min-height: 2.8rem; background: rgba(255,255,255,.12) !important; color: #fff !important; border: 1px solid rgba(255,255,255,.2) !important; }
+      #moreSheet .lang-switch { border-radius: 10px; }
+      #moreSheet .lang-switch button { flex: 1; min-height: 2.4rem; }
+      #moreSheet .link-api { text-align: center; padding: .6rem; }
+    }
+    @media print { #bottomNav, #moreSheet, #moreBackdrop { display: none !important; } }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 </head>
@@ -1385,10 +1399,10 @@
     </div>
     <div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;">
       <div class="nav-tabs">
-        <button type="button" class="panel-tab" data-panel="dashboard" id="tab-dashboard">Dashboard</button>
-        <button type="button" class="panel-tab active" data-panel="orders" id="tab-orders">Orders</button>
-        <button type="button" class="panel-tab" data-panel="inspections" id="tab-inspections">Inspection Schedule</button>
-        <button type="button" class="panel-tab" data-panel="aql" id="tab-aql">AQL Calculator</button>
+        <button type="button" data-panel="dashboard" id="tab-dashboard">Dashboard</button>
+        <button type="button" data-panel="orders" class="active" id="tab-orders">Orders</button>
+        <button type="button" data-panel="inspections" id="tab-inspections">Inspection Schedule</button>
+        <button type="button" data-panel="aql" id="tab-aql">AQL Calculator</button>
       </div>
       <div class="notif-wrap">
         <button type="button" class="notif-btn" id="notifBtn" title="Notifications">🔔<span class="notif-badge" id="notifBadge">0</span></button>
@@ -1413,27 +1427,6 @@
       </div>
     </div>
   </header>
-  <nav class="mobile-bottom-nav" aria-label="Primary navigation">
-    <button type="button" class="mobile-nav-item panel-tab" data-panel="dashboard">
-      <span class="mobile-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7"></path><path d="M5 9v11h14V9M9 20v-7h6v7"></path></svg></span>
-      <span class="mobile-nav-label" id="mobile-nav-home">Trang chủ</span>
-    </button>
-    <button type="button" class="mobile-nav-item panel-tab active" data-panel="orders">
-      <span class="mobile-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 4H5v17h14V4h-3"></path><path d="M9 3h6v4H9zM8 12h8M8 16h8"></path></svg></span>
-      <span class="mobile-nav-label" id="mobile-nav-orders">Đơn hàng</span>
-    </button>
-    <button type="button" class="mobile-nav-item panel-tab" data-panel="inspections">
-      <span class="mobile-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M16 3v4M8 3v4M3 10h18"></path></svg></span>
-      <span class="mobile-nav-label" id="mobile-nav-inspections">Lịch kiểm</span>
-    </button>
-    <button type="button" class="mobile-nav-item" id="mobileMoreBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="mobileMoreMenu">
-      <span class="mobile-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"></circle><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle></svg></span>
-      <span class="mobile-nav-label" id="mobile-nav-more">Thêm</span>
-    </button>
-  </nav>
-  <div class="mobile-more-menu" id="mobileMoreMenu" role="menu" hidden>
-    <button type="button" class="panel-tab" data-panel="aql" role="menuitem" id="mobile-nav-aql">AQL Calculator</button>
-  </div>
   <div class="notif-wrap inspection-float-wrap">
     <button type="button" class="notif-btn inspection-notif-btn" id="inspectionNotifBtn" title="Inspection reminders">🔔<span class="notif-badge" id="inspectionNotifBadge">0</span></button>
     <div class="notif-panel" id="inspectionNotifPanel">
@@ -2164,11 +2157,6 @@ document.getElementById("searchInput").placeholder = t("search");
       document.getElementById("tab-orders").textContent = t("nav_orders");
   document.getElementById("tab-inspections").textContent = t("nav_inspections");
   document.getElementById("tab-aql").textContent = t("nav_aql");
-  document.getElementById("mobile-nav-home").textContent = t("mobile_nav_home");
-  document.getElementById("mobile-nav-orders").textContent = t("nav_orders");
-  document.getElementById("mobile-nav-inspections").textContent = t("mobile_nav_inspections");
-  document.getElementById("mobile-nav-more").textContent = t("mobile_nav_more");
-  document.getElementById("mobile-nav-aql").textContent = t("nav_aql");
   document.getElementById("ui-inspection-title").textContent = t("inspection_title");
   document.getElementById("ui-inspection-subtitle").textContent = t("inspection_subtitle");
   document.getElementById("ui-inspection-create").textContent = t("inspection_create");
@@ -3992,18 +3980,10 @@ document.getElementById("searchInput").placeholder = t("search");
     });
 
     // ---- Tabs ----
-    document.querySelectorAll(".panel-tab").forEach(btn => {
+    document.querySelectorAll(".nav-tabs button").forEach(btn => {
       btn.addEventListener("click", () => {
-        document.querySelectorAll(".panel-tab").forEach(b => {
-          const isActive = b.dataset.panel === btn.dataset.panel;
-          b.classList.toggle("active", isActive);
-          if (isActive) b.setAttribute("aria-current", "page");
-          else b.removeAttribute("aria-current");
-        });
-        const moreButton = document.getElementById("mobileMoreBtn");
-        moreButton.classList.toggle("active", btn.dataset.panel === "aql");
-        moreButton.setAttribute("aria-expanded", "false");
-        document.getElementById("mobileMoreMenu").hidden = true;
+        document.querySelectorAll(".nav-tabs button").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
         document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
         document.getElementById("panel-" + btn.dataset.panel).classList.add("active");
         if (btn.dataset.panel === "dashboard") loadDashboard();
@@ -4012,19 +3992,6 @@ document.getElementById("searchInput").placeholder = t("search");
           loadInspectionOrders(document.getElementById("inspectionOrderSearch").value).catch(error => showToast(error.message, "error"));
         }
       });
-    });
-    document.getElementById("mobileMoreBtn").addEventListener("click", () => {
-      const menu = document.getElementById("mobileMoreMenu");
-      const isOpen = menu.hidden;
-      menu.hidden = !isOpen;
-      document.getElementById("mobileMoreBtn").setAttribute("aria-expanded", String(isOpen));
-    });
-    document.addEventListener("click", event => {
-      const menu = document.getElementById("mobileMoreMenu");
-      if (!menu.hidden && !event.target.closest("#mobileMoreMenu, #mobileMoreBtn")) {
-        menu.hidden = true;
-        document.getElementById("mobileMoreBtn").setAttribute("aria-expanded", "false");
-      }
     });
     document.getElementById("inspectionOrderOptions").addEventListener("change", event => {
       const checkbox = event.target.closest('input[type="checkbox"]');
@@ -4726,7 +4693,7 @@ document.getElementById("searchInput").placeholder = t("search");
 
     // Init
     applyLang();
-    document.querySelectorAll(".panel-tab").forEach(btn => btn.classList.toggle("active", btn.dataset.panel === "orders"));
+    document.querySelectorAll(".nav-tabs button").forEach(btn => btn.classList.toggle("active", btn.dataset.panel === "orders"));
     document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === "panel-orders"));
     applyAuthUI();
     refreshAuthAccount();
@@ -4752,6 +4719,97 @@ document.getElementById("searchInput").placeholder = t("search");
         }
         await pollNotifications(true);
       } catch (_) {}
+    })();
+  </script>
+  <div id="moreBackdrop"></div>
+  <div id="moreSheet"></div>
+  <nav id="bottomNav" aria-label="Menu">
+    <button type="button" data-go="dashboard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11M12 20V4M20 20v-6"/></svg><span></span></button>
+    <button type="button" data-go="orders"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 9h6M9 13h6M9 17h3"/></svg><span></span></button>
+    <button type="button" data-go="inspections"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg><span></span></button>
+    <button type="button" data-go="aql"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/></svg><span></span></button>
+    <button type="button" id="moreBtn" aria-expanded="false" aria-controls="moreSheet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span></span></button>
+  </nav>
+
+  <script>
+    // ---- Menu dưới & thẻ trên điện thoại ----
+    (() => {
+      const LABELS = {
+        vi: ["Tổng quan", "Đơn hàng", "Lịch kiểm", "AQL", "Thêm"],
+        en: ["Overview", "Orders", "Schedule", "AQL", "More"],
+        zh: ["总览", "订单", "验货", "AQL", "更多"]
+      };
+      const $ = id => document.getElementById(id);
+      const nav = $("bottomNav"), sheet = $("moreSheet"), backdrop = $("moreBackdrop"), more = $("moreBtn");
+      const mq = window.matchMedia("(max-width: 760px)");
+      const setSheet = open => {
+        sheet.classList.toggle("open", open);
+        backdrop.classList.toggle("open", open);
+        more.setAttribute("aria-expanded", String(open));
+      };
+
+      // Chuyển các nút tài khoản và ngôn ngữ vào menu "Thêm" (giữ nguyên sự kiện)
+      const moved = ["#userLabel", "#changePassBtn", "#userManagerBtn", "#logoutBtn", "#ui-api-docs", "header .lang-switch"]
+        .map(sel => {
+          const el = document.querySelector(sel), mark = document.createComment(sel);
+          el.before(mark);
+          return { el, mark };
+        });
+      const place = () => {
+        setSheet(false);
+        moved.forEach(({ el, mark }) => mq.matches ? sheet.append(el) : mark.after(el));
+      };
+      mq.addEventListener("change", place);
+      place();
+
+      const sync = () => {
+        const labels = LABELS[lang] || LABELS.vi;
+        nav.querySelectorAll("span").forEach((s, i) => s.textContent = labels[i]);
+        nav.querySelectorAll("[data-go]").forEach(b =>
+          b.classList.toggle("active", $("tab-" + b.dataset.go).classList.contains("active")));
+      };
+      nav.addEventListener("click", e => {
+        const b = e.target.closest("button");
+        if (!b) return;
+        e.stopPropagation();
+        if (b === more) return setSheet(!sheet.classList.contains("open"));
+        setSheet(false);
+        $("tab-" + b.dataset.go).click();
+        window.scrollTo(0, 0);
+      });
+      backdrop.addEventListener("click", () => setSheet(false));
+      sheet.addEventListener("click", e => { if (e.target.closest("button, a")) setSheet(false); });
+      const watch = new MutationObserver(sync);
+      document.querySelectorAll(".nav-tabs button").forEach(b =>
+        watch.observe(b, { attributes: true, childList: true }));
+      sync();
+
+      // Gắn nhãn cột cho từng ô để hiển thị dạng thẻ
+      const labelOrders = () => {
+        const heads = [...$("theadRow").children];
+        $("tbody").querySelectorAll("tr").forEach(tr => [...tr.children].forEach((td, i, all) => {
+          td.dataset.label = heads[i]?.querySelector("span")?.textContent || "";
+          if (i === 0) td.className = "c-check";
+          else if (i === all.length - 1) td.className = "c-act";
+          else if (TABLE_COLS[i - 1] === "product_image") td.className = "c-img";
+          else if (TABLE_COLS[i - 1] === "order_number") td.className = "c-order";
+        }));
+      };
+      const labelInspections = () => {
+        const heads = ["date", "orders", "inspector", "notes", "actions"]
+          .map(k => $("ui-inspection-col-" + k).textContent);
+        $("inspectionScheduleBody").querySelectorAll("tr").forEach(tr => {
+          const offset = heads.length - tr.children.length;
+          [...tr.children].forEach((td, i) => {
+            td.dataset.label = heads[i + offset];
+            if (i + offset === 0) td.classList.add("c-date");
+          });
+        });
+      };
+      new MutationObserver(labelOrders).observe($("tbody"), { childList: true });
+      new MutationObserver(labelInspections).observe($("inspectionScheduleBody"), { childList: true });
+      labelOrders();
+      labelInspections();
     })();
   </script>
 </body>

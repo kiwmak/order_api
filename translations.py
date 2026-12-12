@@ -383,21 +383,6 @@ UI_TEXT = {
         "en": "Dashboard",
         "vi": "Dashboard"
     },
-    "mobile_nav_home": {
-        "zh": "首页",
-        "en": "Home",
-        "vi": "Trang chủ"
-    },
-    "mobile_nav_inspections": {
-        "zh": "验货",
-        "en": "Inspections",
-        "vi": "Lịch kiểm"
-    },
-    "mobile_nav_more": {
-        "zh": "更多",
-        "en": "More",
-        "vi": "Thêm"
-    },
     "nav_orders": {
         "zh": "订单列表",
         "en": "Orders",
