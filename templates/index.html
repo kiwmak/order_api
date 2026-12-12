@@ -394,7 +394,69 @@
     @media (max-width: 600px) {
       .detail-grid { grid-template-columns: 1fr; }
       header { padding: 0.9rem 1rem; }
-      main { padding: 1rem 0.75rem 2rem; }
+      main { padding: 1rem 0.75rem calc(5.5rem + env(safe-area-inset-bottom)); }
+      header .nav-tabs { display: none; }
+      header .link-api { display: none; }
+      .mobile-bottom-nav {
+        position: fixed;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 70;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        padding: 0.35rem 0.35rem calc(0.35rem + env(safe-area-inset-bottom));
+        border-top: 1px solid var(--border);
+        background: rgba(255,255,255,0.97);
+        box-shadow: 0 -4px 20px rgba(15,23,42,0.08);
+        backdrop-filter: blur(12px);
+      }
+      .mobile-nav-item {
+        display: flex;
+        min-width: 0;
+        min-height: 3.25rem;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.1rem;
+        border: 0;
+        border-radius: 0.7rem;
+        background: transparent;
+        color: var(--muted);
+        cursor: pointer;
+        font: inherit;
+      }
+      .mobile-nav-item.active { color: var(--primary-deep); background: var(--primary-soft); }
+      .mobile-nav-icon { display: flex; width: 1.3rem; height: 1.3rem; align-items: center; justify-content: center; }
+      .mobile-nav-icon svg { width: 1.2rem; height: 1.2rem; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; }
+      .mobile-nav-label { max-width: 100%; overflow: hidden; font-size: 0.68rem; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+      .mobile-more-menu {
+        position: fixed;
+        right: 0.6rem;
+        bottom: calc(4.35rem + env(safe-area-inset-bottom));
+        z-index: 71;
+        display: block;
+        min-width: 11rem;
+        padding: 0.35rem;
+        border: 1px solid var(--border);
+        border-radius: 0.85rem;
+        background: white;
+        box-shadow: var(--shadow-lg);
+      }
+      .mobile-more-menu[hidden] { display: none; }
+      .mobile-more-menu button {
+        width: 100%;
+        padding: 0.7rem 0.8rem;
+        border: 0;
+        border-radius: 0.55rem;
+        background: transparent;
+        color: var(--text);
+        cursor: pointer;
+        font: inherit;
+        text-align: left;
+      }
+      .mobile-more-menu button:hover,
+      .mobile-more-menu button.active { background: var(--primary-soft); color: var(--primary-deep); }
     }
     .detail-item {
       display: grid;
@@ -787,6 +849,10 @@
       font-weight: 600;
       box-shadow: var(--shadow-sm);
     }
+    @media (min-width: 601px) {
+      .mobile-bottom-nav,
+      .mobile-more-menu { display: none; }
+    }
     .inspection-heading {
       margin-bottom: 0.9rem;
       display: flex;
@@ -1157,6 +1223,7 @@
     .inspection-notif-footer { padding: 0 0.65rem 0.65rem; }
     .inspection-notif-footer .btn { width: 100%; }
     @media (max-width: 600px) {
+      .inspection-float-wrap { bottom: calc(4.5rem + env(safe-area-inset-bottom)); }
       .notif-panel {
         position: fixed;
         top: var(--notif-panel-top, 8rem);
@@ -1172,7 +1239,7 @@
         position: fixed;
         top: auto;
         right: 0.75rem;
-        bottom: 5rem;
+        bottom: calc(4.35rem + env(safe-area-inset-bottom));
         left: 0.75rem;
         width: auto;
         max-height: calc(100vh - 6rem);
@@ -1305,10 +1372,10 @@
     </div>
     <div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;">
       <div class="nav-tabs">
-        <button type="button" data-panel="dashboard" id="tab-dashboard">Dashboard</button>
-        <button type="button" data-panel="orders" class="active" id="tab-orders">Orders</button>
-        <button type="button" data-panel="inspections" id="tab-inspections">Inspection Schedule</button>
-        <button type="button" data-panel="aql" id="tab-aql">AQL Calculator</button>
+        <button type="button" class="panel-tab" data-panel="dashboard" id="tab-dashboard">Dashboard</button>
+        <button type="button" class="panel-tab active" data-panel="orders" id="tab-orders">Orders</button>
+        <button type="button" class="panel-tab" data-panel="inspections" id="tab-inspections">Inspection Schedule</button>
+        <button type="button" class="panel-tab" data-panel="aql" id="tab-aql">AQL Calculator</button>
       </div>
       <div class="notif-wrap">
         <button type="button" class="notif-btn" id="notifBtn" title="Notifications">🔔<span class="notif-badge" id="notifBadge">0</span></button>
@@ -1333,6 +1400,27 @@
       </div>
     </div>
   </header>
+  <nav class="mobile-bottom-nav" aria-label="Primary navigation">
+    <button type="button" class="mobile-nav-item panel-tab" data-panel="dashboard">
+      <span class="mobile-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7"></path><path d="M5 9v11h14V9M9 20v-7h6v7"></path></svg></span>
+      <span class="mobile-nav-label" id="mobile-nav-home">Trang chủ</span>
+    </button>
+    <button type="button" class="mobile-nav-item panel-tab active" data-panel="orders">
+      <span class="mobile-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 4H5v17h14V4h-3"></path><path d="M9 3h6v4H9zM8 12h8M8 16h8"></path></svg></span>
+      <span class="mobile-nav-label" id="mobile-nav-orders">Đơn hàng</span>
+    </button>
+    <button type="button" class="mobile-nav-item panel-tab" data-panel="inspections">
+      <span class="mobile-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M16 3v4M8 3v4M3 10h18"></path></svg></span>
+      <span class="mobile-nav-label" id="mobile-nav-inspections">Lịch kiểm</span>
+    </button>
+    <button type="button" class="mobile-nav-item" id="mobileMoreBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="mobileMoreMenu">
+      <span class="mobile-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"></circle><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle></svg></span>
+      <span class="mobile-nav-label" id="mobile-nav-more">Thêm</span>
+    </button>
+  </nav>
+  <div class="mobile-more-menu" id="mobileMoreMenu" role="menu" hidden>
+    <button type="button" class="panel-tab" data-panel="aql" role="menuitem" id="mobile-nav-aql">AQL Calculator</button>
+  </div>
   <div class="notif-wrap inspection-float-wrap">
     <button type="button" class="notif-btn inspection-notif-btn" id="inspectionNotifBtn" title="Inspection reminders">🔔<span class="notif-badge" id="inspectionNotifBadge">0</span></button>
     <div class="notif-panel" id="inspectionNotifPanel">
@@ -2063,6 +2151,11 @@ document.getElementById("searchInput").placeholder = t("search");
       document.getElementById("tab-orders").textContent = t("nav_orders");
   document.getElementById("tab-inspections").textContent = t("nav_inspections");
   document.getElementById("tab-aql").textContent = t("nav_aql");
+  document.getElementById("mobile-nav-home").textContent = t("mobile_nav_home");
+  document.getElementById("mobile-nav-orders").textContent = t("nav_orders");
+  document.getElementById("mobile-nav-inspections").textContent = t("mobile_nav_inspections");
+  document.getElementById("mobile-nav-more").textContent = t("mobile_nav_more");
+  document.getElementById("mobile-nav-aql").textContent = t("nav_aql");
   document.getElementById("ui-inspection-title").textContent = t("inspection_title");
   document.getElementById("ui-inspection-subtitle").textContent = t("inspection_subtitle");
   document.getElementById("ui-inspection-create").textContent = t("inspection_create");
@@ -3886,10 +3979,18 @@ document.getElementById("searchInput").placeholder = t("search");
     });
 
     // ---- Tabs ----
-    document.querySelectorAll(".nav-tabs button").forEach(btn => {
+    document.querySelectorAll(".panel-tab").forEach(btn => {
       btn.addEventListener("click", () => {
-        document.querySelectorAll(".nav-tabs button").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
+        document.querySelectorAll(".panel-tab").forEach(b => {
+          const isActive = b.dataset.panel === btn.dataset.panel;
+          b.classList.toggle("active", isActive);
+          if (isActive) b.setAttribute("aria-current", "page");
+          else b.removeAttribute("aria-current");
+        });
+        const moreButton = document.getElementById("mobileMoreBtn");
+        moreButton.classList.toggle("active", btn.dataset.panel === "aql");
+        moreButton.setAttribute("aria-expanded", "false");
+        document.getElementById("mobileMoreMenu").hidden = true;
         document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
         document.getElementById("panel-" + btn.dataset.panel).classList.add("active");
         if (btn.dataset.panel === "dashboard") loadDashboard();
@@ -3898,6 +3999,19 @@ document.getElementById("searchInput").placeholder = t("search");
           loadInspectionOrders(document.getElementById("inspectionOrderSearch").value).catch(error => showToast(error.message, "error"));
         }
       });
+    });
+    document.getElementById("mobileMoreBtn").addEventListener("click", () => {
+      const menu = document.getElementById("mobileMoreMenu");
+      const isOpen = menu.hidden;
+      menu.hidden = !isOpen;
+      document.getElementById("mobileMoreBtn").setAttribute("aria-expanded", String(isOpen));
+    });
+    document.addEventListener("click", event => {
+      const menu = document.getElementById("mobileMoreMenu");
+      if (!menu.hidden && !event.target.closest("#mobileMoreMenu, #mobileMoreBtn")) {
+        menu.hidden = true;
+        document.getElementById("mobileMoreBtn").setAttribute("aria-expanded", "false");
+      }
     });
     document.getElementById("inspectionOrderOptions").addEventListener("change", event => {
       const checkbox = event.target.closest('input[type="checkbox"]');
@@ -4599,7 +4713,7 @@ document.getElementById("searchInput").placeholder = t("search");
 
     // Init
     applyLang();
-    document.querySelectorAll(".nav-tabs button").forEach(btn => btn.classList.toggle("active", btn.dataset.panel === "orders"));
+    document.querySelectorAll(".panel-tab").forEach(btn => btn.classList.toggle("active", btn.dataset.panel === "orders"));
     document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === "panel-orders"));
     applyAuthUI();
     refreshAuthAccount();
