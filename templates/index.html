@@ -1983,7 +1983,7 @@
     // Columns shown in table (key fields) — product_image first
     const TABLE_COLS = [
       "product_image", "order_number", "customer_name", "item_code", "customer_item_code", "description",
-      "order_qty", "container_size", "fragrance_name", "salesperson", "merchandiser"
+      "order_qty", "container_size", "fragrance_code", "salesperson", "merchandiser"
     ];
     let selectedPrintIds = new Set();
 
@@ -2590,7 +2590,7 @@ document.getElementById("searchInput").placeholder = t("search");
 
       thead.innerHTML = `<th style="width:42px;"><input type="checkbox" class="print-select" id="selectAllPrintRows" ${selectAllChecked ? "checked" : ""} onchange="toggleSelectAllVisible(this.checked)" aria-label="Select all orders" /></th>` + TABLE_COLS.map(c => {
         const filterButton = c === "product_image" ? "" : `<button type="button" class="column-filter-btn${Object.prototype.hasOwnProperty.call(columnFilters, c) ? " active" : ""}" data-filter-field="${c}" title="Filter ${esc(fl(c))}" aria-label="Filter ${esc(fl(c))}">▾</button>`;
-        return `<th><div class="th-content"><span>${esc(fl(c))}</span>${filterButton}</div></th>`;
+        return `<th><div class="th-content"><span>${esc(c === "fragrance_code" ? (lang === "vi" ? "Mã / tên hương" : lang === "zh" ? "香精编号 / 名称" : "Fragrance code / name") : fl(c))}</span>${filterButton}</div></th>`;
       }).join("") + `<th>${t("actions")}</th>`;
 
       document.getElementById("statsText").textContent =
@@ -2624,6 +2624,12 @@ document.getElementById("searchInput").placeholder = t("search");
           }
           let v = o[c];
           if (v == null) v = "—";
+          // Hiện mã hương, kèm tên nếu có (không lặp tên đã nằm trong mã)
+          if (c === "fragrance_code") {
+            const code = String(o.fragrance_code || "").replace(/\s+/g, " ").trim();
+            const name = String(o.fragrance_name || "").replace(/\s+/g, " ").trim();
+            v = !name || code.toLowerCase().includes(name.toLowerCase()) ? code || "—" : code ? `${code} · ${name}` : name;
+          }
           if (c === "description" && String(v).length > 40) v = String(v).slice(0, 40) + "…";
           return `<td>${esc(String(v))}</td>`;
         }).join("");
