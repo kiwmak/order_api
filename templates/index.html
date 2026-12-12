@@ -427,8 +427,21 @@
         font: inherit;
       }
       .mobile-nav-item.active { color: var(--primary-deep); background: var(--primary-soft); }
-      .mobile-nav-icon { display: flex; width: 1.3rem; height: 1.3rem; align-items: center; justify-content: center; }
+      .mobile-nav-icon {
+        display: flex;
+        width: 1.65rem;
+        height: 1.65rem;
+        align-items: center;
+        justify-content: center;
+        border-radius: 0.55rem;
+        transition: transform 0.15s ease, box-shadow 0.15s ease;
+      }
       .mobile-nav-icon svg { width: 1.2rem; height: 1.2rem; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; }
+      .mobile-nav-item:nth-child(1) .mobile-nav-icon { color: #2563eb; background: #dbeafe; }
+      .mobile-nav-item:nth-child(2) .mobile-nav-icon { color: #7c3aed; background: #ede9fe; }
+      .mobile-nav-item:nth-child(3) .mobile-nav-icon { color: #059669; background: #d1fae5; }
+      .mobile-nav-item:nth-child(4) .mobile-nav-icon { color: #ea580c; background: #ffedd5; }
+      .mobile-nav-item.active .mobile-nav-icon { transform: translateY(-1px) scale(1.06); box-shadow: 0 2px 6px rgba(15,23,42,0.14); }
       .mobile-nav-label { max-width: 100%; overflow: hidden; font-size: 0.68rem; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
       .mobile-more-menu {
         position: fixed;
