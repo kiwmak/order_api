@@ -2525,6 +2525,29 @@ document.getElementById("searchInput").placeholder = t("search");
       }
     });
 
+    // Bản dịch danh mục chính (chỉ để hiển thị, dữ liệu vẫn giữ tiếng Trung).
+    // Thêm danh mục mới: "tên tiếng Trung": ["Tiếng Việt", "English"]
+    const CATEGORY_NAMES = {
+      "蜡烛": ["Nến", "Candle"],
+      "户外火把": ["Đuốc ngoài trời", "Outdoor torch"],
+      "组合套装": ["Bộ sản phẩm kết hợp", "Combo set"],
+      "配件": ["Phụ kiện", "Accessories"],
+      "香水": ["Nước hoa", "Perfume"],
+      "香薰蜡烛": ["Nến thơm", "Scented candle"],
+      "香薰": ["Sản phẩm hương thơm", "Home fragrance"],
+      "藤条香薰": ["Tinh dầu khuếch tán que mây", "Reed diffuser"],
+      "无火香薰": ["Tinh dầu khuếch tán không lửa", "Flameless diffuser"],
+      "香薰液": ["Dung dịch tạo hương", "Fragrance liquid"],
+      "喷雾": ["Xịt thơm", "Spray"],
+      "香皂": ["Xà phòng thơm", "Scented soap"],
+      "蜡片": ["Sáp thơm viên", "Wax melts"],
+      "礼盒": ["Bộ quà tặng", "Gift set"],
+    };
+    function categoryName(value) {
+      const names = CATEGORY_NAMES[String(value ?? "").trim()];
+      return !names || lang === "zh" ? value : names[lang === "vi" ? 0 : 1];
+    }
+
     // ---- Load & render ----
     let categorySeq = 0;
     async function loadCategoryOptions() {
@@ -2546,7 +2569,7 @@ document.getElementById("searchInput").placeholder = t("search");
       const many = picked && picked.length !== 1
         ? `<option selected disabled>${lang === "vi" ? "Đang chọn" : lang === "zh" ? "已选" : "Selected"}: ${picked.length}</option>` : "";
       select.innerHTML = `<option value="">${all}</option>${many}` + items.map(i =>
-        `<option value="${esc(JSON.stringify(i.value))}"${i.value === current ? " selected" : ""}>${esc(i.value || blank)} (${i.count})</option>`).join("");
+        `<option value="${esc(JSON.stringify(i.value))}"${i.value === current ? " selected" : ""}>${esc(categoryName(i.value) || blank)} (${i.count})</option>`).join("");
       select.setAttribute("aria-label", all);
     }
 
@@ -2668,6 +2691,7 @@ document.getElementById("searchInput").placeholder = t("search");
           }
           let v = o[c];
           if (v == null) v = "—";
+          else if (c === "main_category") v = categoryName(v);
           // Hiện mã hương, kèm tên nếu có (không lặp tên đã nằm trong mã)
           if (c === "fragrance_code") {
             const code = String(o.fragrance_code || "").replace(/\s+/g, " ").trim();
@@ -2713,9 +2737,10 @@ document.getElementById("searchInput").placeholder = t("search");
       };
       const renderValues = () => {
         const needle = searchInput.value.trim().toLocaleLowerCase();
-        const visibleValues = values.filter(item => item.value.toLocaleLowerCase().includes(needle));
+        const label = v => field === "main_category" ? categoryName(v) : v;
+        const visibleValues = values.filter(item => `${item.value} ${label(item.value)}`.toLocaleLowerCase().includes(needle));
         valuesContainer.innerHTML = visibleValues.length
-          ? visibleValues.map(item => `<label class="column-filter-value"><input type="checkbox" data-filter-value="${esc(item.value)}"${selected.has(item.value) ? " checked" : ""}><span title="${esc(item.value || blankLabel)}">${esc(item.value || blankLabel)}</span><small class="column-filter-count">(${Number(item.count).toLocaleString()})</small></label>`).join("")
+          ? visibleValues.map(item => `<label class="column-filter-value"><input type="checkbox" data-filter-value="${esc(item.value)}"${selected.has(item.value) ? " checked" : ""}><span title="${esc(label(item.value) || blankLabel)}">${esc(label(item.value) || blankLabel)}</span><small class="column-filter-count">(${Number(item.count).toLocaleString()})</small></label>`).join("")
           : `<div class="column-filter-empty">${emptyLabel}</div>`;
         selectAll.checked = values.length > 0 && selected.size === values.length;
         selectAll.indeterminate = selected.size > 0 && selected.size < values.length;
@@ -3171,7 +3196,7 @@ document.getElementById("searchInput").placeholder = t("search");
       ];
 
       const cell = (f) => {
-        let v = o[f];
+        let v = f === "main_category" ? categoryName(o[f]) : o[f];
         const empty = (v == null || v === "");
         if (empty) v = "—";
         const full = ["description", "packaging_detail", "fragrance_ratio", "remarks"].includes(f) ? " full" : "";
@@ -3189,7 +3214,7 @@ document.getElementById("searchInput").placeholder = t("search");
         o.order_qty != null ? `<span class="detail-chip"><strong>Qty</strong> ${Number(o.order_qty).toLocaleString()}</span>` : "",
         o.delivery_date ? `<span class="detail-chip"><strong>${lang==="vi"?"Giao":"Due"}</strong> ${esc(String(o.delivery_date))}</span>` : "",
         o.salesperson ? `<span class="detail-chip"><strong>${lang==="vi"?"Sale":"Sale"}</strong> ${esc(o.salesperson)}</span>` : "",
-        o.main_category ? `<span class="detail-chip"><strong>${lang==="vi"?"Loại":"Cat"}</strong> ${esc(o.main_category)}</span>` : "",
+        o.main_category ? `<span class="detail-chip"><strong>${lang==="vi"?"Loại":"Cat"}</strong> ${esc(categoryName(o.main_category))}</span>` : "",
       ].filter(Boolean).join("");
 
       let html = `
@@ -3197,7 +3222,7 @@ document.getElementById("searchInput").placeholder = t("search");
           ${imgBlock}
           <div class="detail-hero-meta">
             <div class="detail-hero-title">${esc(o.item_code || "—")}</div>
-            <div class="detail-hero-sub">${esc(o.description || o.main_category || "")}</div>
+            <div class="detail-hero-sub">${esc(o.description || categoryName(o.main_category) || "")}</div>
             <div class="detail-chips">${chips}</div>
           </div>
         </div>
@@ -4042,6 +4067,7 @@ document.getElementById("searchInput").placeholder = t("search");
         lang = btn.dataset.lang;
         localStorage.setItem("order_lang", lang);
         applyLang();
+        renderTable();
         loadCategoryOptions().catch(() => {});
       });
     });
