@@ -1436,7 +1436,7 @@
       <button type="button" class="btn auth-only" id="changePassBtn" style="display:none;background:rgba(255,255,255,.2);color:#fff;border:1px solid rgba(255,255,255,.35);">Đổi MK</button>
       <button type="button" class="btn auth-only role-only" data-roles="admin" id="userManagerBtn" style="display:none;background:rgba(255,255,255,.2);color:#fff;border:1px solid rgba(255,255,255,.35);">Quản lý user</button>
       <button type="button" class="btn" id="logoutBtn" style="display:none;background:rgba(255,255,255,.2);color:#fff;border:1px solid rgba(255,255,255,.35);">Logout</button>
-      <a class="link-api" href="/docs" target="_blank" id="ui-api-docs">API Docs ↗</a>
+      <a data-roles="admin,staff,viewer" class="role-only link-api" href="/docs" target="_blank" id="ui-api-docs" style="display:none;">API Docs ↗</a>
       <div class="lang-switch">
         <button data-lang="vi" class="active">VI</button>
         <button data-lang="en">EN</button>
@@ -1955,6 +1955,7 @@
     }
 
     function applyAuthUI() {
+      if (!authToken) fetch("/api/logout", { method: "POST" }).catch(() => {});
       const logged = isLoggedIn();
       document.querySelectorAll(".auth-only").forEach(el => {
         el.style.display = logged ? "" : "none";

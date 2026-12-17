@@ -16,7 +16,8 @@ from datetime import date, datetime, timedelta, timezone
 from collections import defaultdict
 
 from fastapi import FastAPI, UploadFile, File, Depends, HTTPException, Query, Request
-from fastapi.responses import HTMLResponse, JSONResponse, StreamingResponse, Response
+from fastapi.openapi.docs import get_swagger_ui_html
+from fastapi.responses import RedirectResponse, HTMLResponse, JSONResponse, StreamingResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from sqlalchemy.orm import Session
@@ -44,13 +45,52 @@ from auth import (
     require_roles,
     set_user_password,
     change_password,
+    parse_token,
+    TOKEN_TTL_SEC,
 )
 
 app = FastAPI(
     title="Order Management API",
     description="Import & manage candle order details from Excel. Bilingual support.",
     version="1.0.0",
+    # Tắt trang docs mặc định; /docs và /openapi.json bên dưới bắt buộc đăng nhập
+    docs_url=None,
+    redoc_url=None,
+    openapi_url=None,
 )
+
+DOCS_COOKIE = "docs_session"
+
+
+def _set_docs_cookie(response: Response, request: Request, token: str):
+    """Cookie chỉ dùng để mở trang tài liệu; các API vẫn yêu cầu Bearer token."""
+    https = request.headers.get("x-forwarded-proto", request.url.scheme) == "https"
+    response.set_cookie(DOCS_COOKIE, token, httponly=True, samesite="lax", secure=https, max_age=TOKEN_TTL_SEC)
+
+
+def _docs_allowed(request: Request) -> bool:
+    user = parse_token(request.cookies.get(DOCS_COOKIE) or "")
+    return bool(user and get_user_role(user))
+
+
+@app.get("/docs", include_in_schema=False)
+def api_docs(request: Request):
+    if not _docs_allowed(request):
+        return RedirectResponse("/")
+    return get_swagger_ui_html(openapi_url="/openapi.json", title=app.title)
+
+
+@app.get("/openapi.json", include_in_schema=False)
+def api_schema(request: Request):
+    if not _docs_allowed(request):
+        raise HTTPException(401, "Login required")
+    return JSONResponse(app.openapi())
+
+
+@app.post("/api/logout", include_in_schema=False)
+def logout(response: Response):
+    response.delete_cookie(DOCS_COOKIE)
+    return {"success": True}
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 STATIC_DIR = os.path.join(BASE_DIR, "static")
@@ -462,7 +502,7 @@ async def index(request: Request):
 
 # ---------- Auth ----------
 @app.post("/api/login", response_model=LoginResponse)
-def login(body: LoginRequest):
+def login(body: LoginRequest, request: Request, response: Response):
     username = body.username.strip()
     if not verify_password(username, body.password):
         raise HTTPException(401, "Invalid username or password")
@@ -470,6 +510,7 @@ def login(body: LoginRequest):
     if not role:
         raise HTTPException(401, "Invalid or inactive user")
     token = create_token(username)
+    _set_docs_cookie(response, request, token)
     return LoginResponse(
         success=True,
         token=token,
@@ -480,7 +521,10 @@ def login(body: LoginRequest):
 
 
 @app.get("/api/me")
-def me(user: Optional[str] = Depends(get_optional_user)):
+def me(request: Request, response: Response, user: Optional[str] = Depends(get_optional_user)):
+    # Phiên đã đăng nhập từ trước khi có cookie cũng mở được /docs
+    if user:
+        _set_docs_cookie(response, request, create_token(user))
     if not user:
         return {"authenticated": False, "username": None, "role": None}
     return {"authenticated": True, "username": user, "role": get_user_role(user)}
