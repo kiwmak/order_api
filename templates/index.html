@@ -195,6 +195,21 @@
       background: white;
       box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
     }
+    .search-wrap { flex: 1; min-width: 200px; position: relative; display: flex; }
+    .search-wrap .search-box { width: 100%; min-width: 0; padding-right: 2.6rem; }
+    .search-clear {
+      position: absolute; right: 4px; top: 50%; transform: translateY(-50%);
+      width: 2rem; height: 2rem; border: 0; border-radius: 50%;
+      background: transparent; color: var(--muted); font-size: 1.2rem; cursor: pointer;
+    }
+    .search-clear:hover { background: #e2e8f0; }
+    .search-clear[hidden] { display: none; }
+    #categoryFilter { flex: 0 1 240px; min-width: 160px; }
+
+    /* TẠM ẨN in A5 / xuất Excel A5 và cột chọn dòng. Xoá khối này để bật lại. */
+    #printPoSkuBtn, #exportPoSkuBtn,
+    th:has(> .print-select), td:has(> .print-select) { display: none !important; }
+
     .stats {
       color: var(--muted);
       font-size: 0.85rem;
@@ -1318,7 +1333,7 @@
       .chart-card { min-width: 0; }
       .charts-grid { grid-template-columns: minmax(0, 1fr); }
       #panel-orders .toolbar { display: grid; grid-template-columns: 1fr 1fr; }
-      #panel-orders .toolbar .search-box, #panel-orders .toolbar .stats { grid-column: 1 / -1; min-width: 0; }
+      #panel-orders .toolbar .search-wrap, #panel-orders .toolbar #categoryFilter, #panel-orders .toolbar .stats { grid-column: 1 / -1; min-width: 0; }
       #panel-orders .toolbar .stats { justify-self: start; }
       #printPoSkuBtn { margin-left: 0 !important; }
 
@@ -1602,7 +1617,11 @@
     <div class="card">
       <h2>📋 <span id="ui-orders-list">Orders List</span></h2>
       <div class="toolbar">
-        <input type="text" class="search-box" id="searchInput" placeholder="Search..." />
+        <div class="search-wrap">
+          <input type="text" class="search-box" id="searchInput" placeholder="Search..." />
+          <button type="button" class="search-clear" id="searchClearBtn" title="Xoá tìm kiếm / 清除" aria-label="Xoá tìm kiếm / 清除" hidden>×</button>
+        </div>
+        <select class="search-box" id="categoryFilter"></select>
         <span class="stats" id="statsText"></span>
         <button type="button" class="btn btn-primary" id="printPoSkuBtn" style="margin-left:auto;">
           In A5
@@ -2507,6 +2526,30 @@ document.getElementById("searchInput").placeholder = t("search");
     });
 
     // ---- Load & render ----
+    let categorySeq = 0;
+    async function loadCategoryOptions() {
+      const seq = ++categorySeq;
+      const params = new URLSearchParams();
+      if (ordersQuery) params.set("q", ordersQuery);
+      if (Object.keys(columnFilters).length) params.set("filters", JSON.stringify(columnFilters));
+      const res = await fetch("/api/orders/filter-values/main_category?" + params.toString());
+      if (!res.ok || seq !== categorySeq) return;
+      const items = (await res.json()).items || [];
+      const select = document.getElementById("categoryFilter");
+      const picked = columnFilters.main_category;
+      const current = picked && picked.length === 1 ? picked[0] : null;
+      if (current !== null && !items.some(i => i.value === current)) items.push({ value: current, count: 0 });
+      items.sort((a, b) => a.value.localeCompare(b.value));
+      const all = lang === "vi" ? "Tất cả danh mục chính" : lang === "zh" ? "全部主类别" : "All main categories";
+      const blank = lang === "vi" ? "(Trống)" : lang === "zh" ? "(空白)" : "(Blanks)";
+      // Lọc nhiều danh mục bằng nút lọc ở tiêu đề cột
+      const many = picked && picked.length !== 1
+        ? `<option selected disabled>${lang === "vi" ? "Đang chọn" : lang === "zh" ? "已选" : "Selected"}: ${picked.length}</option>` : "";
+      select.innerHTML = `<option value="">${all}</option>${many}` + items.map(i =>
+        `<option value="${esc(JSON.stringify(i.value))}"${i.value === current ? " selected" : ""}>${esc(i.value || blank)} (${i.count})</option>`).join("");
+      select.setAttribute("aria-label", all);
+    }
+
     async function loadOrders(q) {
       if (typeof q === "string") {
         if (q !== ordersQuery) {
@@ -2534,6 +2577,7 @@ document.getElementById("searchInput").placeholder = t("search");
       }
       renderTable();
       renderPager();
+      loadCategoryOptions().catch(() => {});
     }
 
     function totalPages() {
@@ -3901,6 +3945,22 @@ document.getElementById("searchInput").placeholder = t("search");
     document.getElementById("searchInput").addEventListener("input", (e) => {
       clearTimeout(searchTimer);
       searchTimer = setTimeout(() => loadOrders(e.target.value.trim()), 300);
+      document.getElementById("searchClearBtn").hidden = !e.target.value;
+    });
+    document.getElementById("searchClearBtn").addEventListener("click", () => {
+      const input = document.getElementById("searchInput");
+      clearTimeout(searchTimer);
+      input.value = "";
+      document.getElementById("searchClearBtn").hidden = true;
+      input.focus();
+      loadOrders("").catch(error => showToast(error.message, "error"));
+    });
+    document.getElementById("categoryFilter").addEventListener("change", (e) => {
+      // Giá trị option là JSON để phân biệt "Tất cả" (rỗng) với danh mục trống
+      if (e.target.value) columnFilters.main_category = [JSON.parse(e.target.value)];
+      else delete columnFilters.main_category;
+      ordersPage = 1;
+      loadOrders().catch(error => showToast(error.message, "error"));
     });
 
     // Clear all
@@ -3982,6 +4042,7 @@ document.getElementById("searchInput").placeholder = t("search");
         lang = btn.dataset.lang;
         localStorage.setItem("order_lang", lang);
         applyLang();
+        loadCategoryOptions().catch(() => {});
       });
     });
 
