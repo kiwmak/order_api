@@ -1143,6 +1143,22 @@ def clear_all(
     return {"deleted": count}
 
 
+class BulkDeleteRequest(BaseModel):
+    ids: List[int] = Field(..., min_length=1, max_length=5000)
+
+
+@app.post("/api/orders/bulk-delete")
+def bulk_delete(
+    body: BulkDeleteRequest,
+    db: Session = Depends(get_db),
+    user: str = Depends(require_roles("admin")),
+):
+    db.query(IPQCTicket).filter(IPQCTicket.item_id.in_(body.ids)).delete(synchronize_session=False)
+    count = db.query(OrderItem).filter(OrderItem.id.in_(body.ids)).delete(synchronize_session=False)
+    db.commit()
+    return {"deleted": count}
+
+
 @app.delete("/api/orders/{item_id}")
 def delete_item(
     item_id: int,

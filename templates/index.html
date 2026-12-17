@@ -206,9 +206,11 @@
     .search-clear[hidden] { display: none; }
     #categoryFilter { flex: 0 1 240px; min-width: 160px; }
 
-    /* TẠM ẨN in A5 / xuất Excel A5 và cột chọn dòng. Xoá khối này để bật lại. */
+    /* TẠM ẨN in A5 / xuất Excel A5. Bỏ 2 id A5 để bật lại. Cột chọn dòng chỉ hiện cho admin. */
     #printPoSkuBtn, #exportPoSkuBtn,
-    th:has(> .print-select), td:has(> .print-select) { display: none !important; }
+    #panel-orders:not(.can-select) th:has(> .print-select),
+    #panel-orders:not(.can-select) td:has(> .print-select),
+    #deleteSelectedBtn[hidden] { display: none !important; }
 
     .stats {
       color: var(--muted);
@@ -1629,16 +1631,7 @@
         <button type="button" class="btn btn-ghost" id="exportPoSkuBtn">
           Xuất Excel A5
         </button>
-        <button type="button" class="btn btn-ghost auth-only role-only" data-roles="admin" id="backupBtn" style="display:none;">
-          <span id="ui-backup">Backup</span>
-        </button>
-        <button type="button" class="btn btn-ghost auth-only role-only" data-roles="admin" id="restoreBtn" style="display:none;">
-          <span id="ui-restore">Restore</span>
-        </button>
-        <input type="file" id="restoreFileInput" accept=".json,application/json" style="display:none;" />
-        <button class="btn btn-danger auth-only role-only" data-roles="admin" id="clearBtn" style="display:none;">
-          <span id="ui-delete-all">Clear All Data</span>
-        </button>
+        <button type="button" class="btn btn-danger auth-only role-only" data-roles="admin" id="deleteSelectedBtn" style="display:none;" hidden></button>
       </div>
       <div class="table-wrap">
         <table>
@@ -1875,6 +1868,18 @@
             <tbody id="userTableBody"></tbody>
           </table>
         </div>
+        <div style="display:flex;flex-wrap:wrap;gap:0.65rem;margin-top:1rem;padding-top:1rem;border-top:1px solid #e2e8f0;">
+        <button type="button" class="btn btn-ghost auth-only role-only" data-roles="admin" id="backupBtn" style="display:none;">
+          <span id="ui-backup">Backup</span>
+        </button>
+        <button type="button" class="btn btn-ghost auth-only role-only" data-roles="admin" id="restoreBtn" style="display:none;">
+          <span id="ui-restore">Restore</span>
+        </button>
+        <input type="file" id="restoreFileInput" accept=".json,application/json" style="display:none;" />
+        <button class="btn btn-danger auth-only role-only" data-roles="admin" id="clearBtn" style="display:none;">
+          <span id="ui-delete-all">Clear All Data</span>
+        </button>
+        </div>
       </div>
     </div>
   </div>
@@ -1958,6 +1963,7 @@
         const allowedRoles = (el.dataset.roles || "").split(",").filter(Boolean);
         el.style.display = logged && allowedRoles.includes(authRole) ? "" : "none";
       });
+      updatePrintSelectionButton();
       const loginBtn = document.getElementById("loginBtn");
       const logoutBtn = document.getElementById("logoutBtn");
       const userLabel = document.getElementById("userLabel");
@@ -2240,6 +2246,12 @@ document.getElementById("searchInput").placeholder = t("search");
     }
 
     function updatePrintSelectionButton() {
+      const admin = isLoggedIn() && authRole === "admin";
+      if (!admin) selectedPrintIds.clear();
+      document.getElementById("panel-orders").classList.toggle("can-select", admin);
+      const del = document.getElementById("deleteSelectedBtn");
+      del.hidden = selectedPrintIds.size === 0;
+      del.textContent = `${lang === "vi" ? "Xoá dòng đã chọn" : lang === "zh" ? "删除所选" : "Delete selected"} (${selectedPrintIds.size})`;
       const btn = document.getElementById("printPoSkuBtn");
       if (!btn) return;
       const count = selectedPrintIds.size;
@@ -2573,6 +2585,7 @@ document.getElementById("searchInput").placeholder = t("search");
       select.setAttribute("aria-label", all);
     }
 
+    let selectionScope = "";
     async function loadOrders(q) {
       if (typeof q === "string") {
         if (q !== ordersQuery) {
@@ -2600,6 +2613,13 @@ document.getElementById("searchInput").placeholder = t("search");
       }
       renderTable();
       renderPager();
+      const scope = JSON.stringify([ordersQuery, columnFilters]);
+      if (scope !== selectionScope) {
+        selectionScope = scope;
+        selectedPrintIds.clear();
+        renderTable();
+      }
+      updatePrintSelectionButton();
       loadCategoryOptions().catch(() => {});
     }
 
@@ -4041,6 +4061,7 @@ document.getElementById("searchInput").placeholder = t("search");
         const res = await authFetch("/api/restore?mode=" + mode, { method: "POST", body: fd });
         const data = await res.json();
         if (!res.ok) throw new Error(data.detail || "Restore failed");
+        selectedPrintIds.clear();
         showToast(data.message || "Restore OK");
         await loadOrders();
         await loadDashboard();
@@ -4054,11 +4075,35 @@ document.getElementById("searchInput").placeholder = t("search");
       if (!confirm(lang === "zh" ? "确定清空所有数据？" : lang === "vi" ? "Xác nhận xóa tất cả dữ liệu?" : "Clear all data?")) return;
       const res = await authFetch("/api/orders", { method: "DELETE" });
       if (!res.ok) { showToast(t("need_login"), "error"); return; }
-      showToast(lang === "zh" ? "已清空" : lang === "vi" ? "Đã xóa hết" : "Cleared");
+      selectedPrintIds.clear();
+        showToast(lang === "zh" ? "已清空" : lang === "vi" ? "Đã xóa hết" : "Cleared");
       await loadOrders();
       await loadDashboard();
       localStorage.setItem("order_seen_max_id", "0");
       await pollNotifications(true);
+    });
+
+    document.getElementById("deleteSelectedBtn").addEventListener("click", async (e) => {
+      const ids = Array.from(selectedPrintIds);
+      if (!ids.length) return;
+      const msg = lang === "vi" ? `Xoá ${ids.length} dòng đã chọn? Không thể hoàn tác.` : lang === "zh" ? `确定删除所选的 ${ids.length} 行？无法撤销。` : `Delete ${ids.length} selected rows? This cannot be undone.`;
+      if (!confirm(msg)) return;
+      e.target.disabled = true;
+      try {
+        const res = await authFetch("/api/orders/bulk-delete", {
+          method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ids }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.detail || "Delete failed");
+        selectedPrintIds.clear();
+        showToast(lang === "vi" ? `Đã xoá ${data.deleted} dòng` : lang === "zh" ? `已删除 ${data.deleted} 行` : `Deleted ${data.deleted} rows`);
+        await loadOrders();
+        await loadDashboard();
+      } catch (error) {
+        showToast(error.message, "error");
+      } finally {
+        e.target.disabled = false;
+      }
     });
 
     // Language switch
