@@ -2756,15 +2756,20 @@ document.getElementById("searchInput").placeholder = t("search");
         menu.style.left = `${Math.max(8, Math.min(bounds.left, window.innerWidth - menuWidth - 8))}px`;
         menu.style.top = `${Math.max(8, Math.min(bounds.bottom + 4, window.innerHeight - menu.offsetHeight - 8))}px`;
       };
-      const renderValues = () => {
+      let initialSelected = new Set();
+      const label = v => field === "main_category" ? categoryName(v) : v;
+      const matching = () => {
         const needle = searchInput.value.trim().toLocaleLowerCase();
-        const label = v => field === "main_category" ? categoryName(v) : v;
-        const visibleValues = values.filter(item => `${item.value} ${label(item.value)}`.toLocaleLowerCase().includes(needle));
+        return values.filter(item => `${item.value} ${label(item.value)}`.toLocaleLowerCase().includes(needle));
+      };
+      const renderValues = () => {
+        const visibleValues = matching();
         valuesContainer.innerHTML = visibleValues.length
           ? visibleValues.map(item => `<label class="column-filter-value"><input type="checkbox" data-filter-value="${esc(item.value)}"${selected.has(item.value) ? " checked" : ""}><span title="${esc(label(item.value) || blankLabel)}">${esc(label(item.value) || blankLabel)}</span><small class="column-filter-count">(${Number(item.count).toLocaleString()})</small></label>`).join("")
           : `<div class="column-filter-empty">${emptyLabel}</div>`;
-        selectAll.checked = values.length > 0 && selected.size === values.length;
-        selectAll.indeterminate = selected.size > 0 && selected.size < values.length;
+        const shown = visibleValues.filter(item => selected.has(item.value)).length;
+        selectAll.checked = shown > 0 && shown === visibleValues.length;
+        selectAll.indeterminate = shown > 0 && shown < visibleValues.length;
         menu.querySelector("[data-selected-count]").textContent = `${selected.size}/${values.length}`;
         placeMenu();
       };
@@ -2785,6 +2790,7 @@ document.getElementById("searchInput").placeholder = t("search");
           selected = new Set(Object.prototype.hasOwnProperty.call(columnFilters, field)
             ? columnFilters[field]
             : values.map(item => item.value));
+          initialSelected = new Set(selected);
           renderValues();
           searchInput.focus();
         })
@@ -2792,10 +2798,17 @@ document.getElementById("searchInput").placeholder = t("search");
           if (menu.isConnected) valuesContainer.innerHTML = `<div class="column-filter-empty">${esc(error.message)}</div>`;
         });
       placeMenu();
-      searchInput.addEventListener("input", renderValues);
+      // Gõ tìm: tự chọn đúng các giá trị khớp. Xoá chữ: trở về lựa chọn ban đầu.
+      searchInput.addEventListener("input", () => {
+        if (!values.length) return;
+        selected = searchInput.value.trim()
+          ? new Set(matching().map(item => item.value))
+          : new Set(initialSelected);
+        renderValues();
+      });
       menu.addEventListener("change", event => {
         if (event.target === selectAll) {
-          selected = selectAll.checked ? new Set(values.map(item => item.value)) : new Set();
+          selected = selectAll.checked ? new Set(matching().map(item => item.value)) : new Set();
           renderValues();
           return;
         }
@@ -2809,6 +2822,8 @@ document.getElementById("searchInput").placeholder = t("search");
       menu.addEventListener("click", event => {
         const action = event.target.closest("button")?.dataset.action;
         if (!action) return;
+        // Không có giá trị nào khớp thì giữ menu, không lọc
+        if (action === "apply" && (!values.length || !selected.size)) return;
         if (action === "clear" || selected.size === values.length) delete columnFilters[field];
         else columnFilters[field] = [...selected];
         closeColumnFilter();
@@ -2816,7 +2831,10 @@ document.getElementById("searchInput").placeholder = t("search");
         loadOrders().catch(error => showToast(error.message, "error"));
       });
       menu.addEventListener("keydown", event => {
-        if (event.key === "Enter" && event.target === searchInput) event.preventDefault();
+        if (event.key === "Enter" && event.target === searchInput) {
+          event.preventDefault();
+          menu.querySelector('[data-action="apply"]').click();
+        }
         if (event.key === "Escape") closeColumnFilter();
       });
     }
