@@ -2743,7 +2743,7 @@ document.getElementById("searchInput").placeholder = t("search");
       const clearLabel = lang === "vi" ? "Xóa lọc" : lang === "zh" ? "清除筛选" : "Clear";
       const emptyLabel = lang === "vi" ? "Không có giá trị phù hợp" : lang === "zh" ? "没有匹配的值" : "No matching values";
       const blankLabel = lang === "vi" ? "(Trống)" : lang === "zh" ? "(空白)" : "(Blanks)";
-      menu.innerHTML = `<input type="search" data-filter-search placeholder="${searchPlaceholder}" aria-label="${searchPlaceholder}"><label class="column-filter-select-all"><input type="checkbox" data-select-all><span>${selectAllLabel}</span><span data-selected-count></span></label><div class="column-filter-values" data-filter-values><div class="column-filter-empty">...</div></div><div class="column-filter-actions"><button type="button" data-action="clear">${clearLabel}</button><button type="button" data-action="apply">${applyLabel}</button></div>`;
+      menu.innerHTML = `<input type="search" data-filter-search placeholder="${searchPlaceholder}" aria-label="${searchPlaceholder}"><label class="column-filter-select-all"><input type="checkbox" data-select-all><span>${selectAllLabel}</span><span data-selected-count></span></label><label class="column-filter-value" data-add-wrap style="display:none;"><input type="checkbox" data-add-selection><span>${lang === "vi" ? "Thêm lựa chọn hiện tại vào bộ lọc" : lang === "zh" ? "将当前所选内容添加到筛选器" : "Add current selection to filter"}</span></label><div class="column-filter-values" data-filter-values><div class="column-filter-empty">...</div></div><div class="column-filter-actions"><button type="button" data-action="clear">${clearLabel}</button><button type="button" data-action="apply">${applyLabel}</button></div>`;
       document.body.appendChild(menu);
       let values = [];
       let selected = new Set();
@@ -2762,8 +2762,14 @@ document.getElementById("searchInput").placeholder = t("search");
         const needle = searchInput.value.trim().toLocaleLowerCase();
         return values.filter(item => `${item.value} ${label(item.value)}`.toLocaleLowerCase().includes(needle));
       };
+      const addWrap = menu.querySelector("[data-add-wrap]");
+      const addSelection = menu.querySelector("[data-add-selection]");
       const renderValues = () => {
         const visibleValues = matching();
+        // Chỉ hiện khi đang tìm và cột này đã có bộ lọc
+        const canAdd = Boolean(searchInput.value.trim()) && Object.prototype.hasOwnProperty.call(columnFilters, field);
+        addWrap.style.display = canAdd ? "" : "none";
+        if (!canAdd) addSelection.checked = false;
         valuesContainer.innerHTML = visibleValues.length
           ? visibleValues.map(item => `<label class="column-filter-value"><input type="checkbox" data-filter-value="${esc(item.value)}"${selected.has(item.value) ? " checked" : ""}><span title="${esc(label(item.value) || blankLabel)}">${esc(label(item.value) || blankLabel)}</span><small class="column-filter-count">(${Number(item.count).toLocaleString()})</small></label>`).join("")
           : `<div class="column-filter-empty">${emptyLabel}</div>`;
@@ -2824,8 +2830,9 @@ document.getElementById("searchInput").placeholder = t("search");
         if (!action) return;
         // Không có giá trị nào khớp thì giữ menu, không lọc
         if (action === "apply" && (!values.length || !selected.size)) return;
-        if (action === "clear" || selected.size === values.length) delete columnFilters[field];
-        else columnFilters[field] = [...selected];
+        const result = new Set(addSelection.checked ? [...(columnFilters[field] || []), ...selected] : selected);
+        if (action === "clear" || values.every(item => result.has(item.value))) delete columnFilters[field];
+        else columnFilters[field] = [...result];
         closeColumnFilter();
         ordersPage = 1;
         loadOrders().catch(error => showToast(error.message, "error"));
