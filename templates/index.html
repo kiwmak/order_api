@@ -264,6 +264,8 @@
       border-color: #bfdbfe;
       background: #eff6ff;
     }
+    /* Cột đang lọc: biểu tượng phễu trên nền xanh đậm */
+    .column-filter-btn.active, .column-filter-btn.active:hover { color: #fff; border-color: #1d4ed8; background: #1d4ed8; }
     .column-filter-menu {
       position: fixed;
       z-index: 120;
@@ -2677,7 +2679,7 @@ document.getElementById("searchInput").placeholder = t("search");
       const selectAllChecked = orders.length > 0 && orders.every(o => selectedPrintIds.has(o.id));
 
       thead.innerHTML = `<th style="width:42px;"><input type="checkbox" class="print-select" id="selectAllPrintRows" ${selectAllChecked ? "checked" : ""} onchange="toggleSelectAllVisible(this.checked)" aria-label="Select all orders" /></th>` + TABLE_COLS.map(c => {
-        const filterButton = c === "product_image" ? "" : `<button type="button" class="column-filter-btn${Object.prototype.hasOwnProperty.call(columnFilters, c) ? " active" : ""}" data-filter-field="${c}" title="Filter ${esc(fl(c))}" aria-label="Filter ${esc(fl(c))}">▾</button>`;
+        const filterButton = c === "product_image" ? "" : `<button type="button" class="column-filter-btn${Object.prototype.hasOwnProperty.call(columnFilters, c) ? " active" : ""}" data-filter-field="${c}" title="Filter ${esc(fl(c))}" aria-label="Filter ${esc(fl(c))}">${Object.prototype.hasOwnProperty.call(columnFilters, c) ? '<svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M1 2h14L10 8.5V15l-4-2.5v-4z"/></svg>' : "▾"}</button>`;
         return `<th><div class="th-content"><span>${esc(c === "fragrance_code" ? (lang === "vi" ? "Mã / tên hương" : lang === "zh" ? "香精编号 / 名称" : "Fragrance code / name") : fl(c))}</span>${filterButton}</div></th>`;
       }).join("") + `<th>${t("actions")}</th>`;
 
