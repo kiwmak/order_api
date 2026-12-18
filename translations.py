@@ -523,6 +523,41 @@ UI_TEXT = {
         "en": "Notes",
         "vi": "Ghi chú"
     },
+    "inspection_view_list": {
+        "zh": "列表",
+        "en": "List",
+        "vi": "Danh sách"
+    },
+    "inspection_view_calendar": {
+        "zh": "日历",
+        "en": "Calendar",
+        "vi": "Lịch"
+    },
+    "inspection_cal_today": {
+        "zh": "今天",
+        "en": "Today",
+        "vi": "Hôm nay"
+    },
+    "inspection_cal_more": {
+        "zh": "还有 {n} 项",
+        "en": "{n} more",
+        "vi": "+{n} lịch nữa"
+    },
+    "inspection_cal_add_here": {
+        "zh": "在此日添加验货日程",
+        "en": "Add inspection on this day",
+        "vi": "Thêm lịch kiểm vào ngày này"
+    },
+    "inspection_cal_orders_n": {
+        "zh": "{n} 个订单",
+        "en": "{n} order(s)",
+        "vi": "{n} đơn"
+    },
+    "inspection_cal_day_empty": {
+        "zh": "当天没有验货日程",
+        "en": "No inspections on this day",
+        "vi": "Ngày này chưa có lịch kiểm"
+    },
     "aql_title": {
         "zh": "ISO 2859-1 单次抽样方案",
         "en": "ISO 2859-1 - Single Sampling Plan",
