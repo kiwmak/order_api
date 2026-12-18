@@ -821,7 +821,7 @@
     .inspection-cal-today:hover { background: var(--primary-soft); }
     .inspection-cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-top: 1px solid var(--border); border-left: 1px solid var(--border); }
     .inspection-cal-dow { padding: 0.4rem 0.2rem; text-align: center; font-size: 0.7rem; font-weight: 600; color: var(--muted); text-transform: uppercase; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); background: #f8fafc; }
-    .inspection-cal-cell { min-height: 112px; padding: 0.25rem 0.3rem 0.3rem; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); background: #fff; display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; }
+    .inspection-cal-cell { min-height: 150px; padding: 0.25rem 0.3rem 0.3rem; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); background: #fff; display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; }
     .inspection-cal-cell.can-add { cursor: pointer; }
     .inspection-cal-cell.can-add:hover { background: #f8fafc; }
     .inspection-cal-cell.other-month { background: #fafbfc; }
@@ -830,6 +830,10 @@
     .inspection-cal-cell.is-today .inspection-cal-num { background: #3b4fd8; color: #fff; font-weight: 600; }
     .inspection-cal-chip { display: block; width: 100%; text-align: left; border: 0; border-radius: 5px; padding: 0.1rem 0.35rem; font-size: 0.72rem; line-height: 1.35; cursor: pointer; background: #dbeafe; color: #1e3a8a; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: inherit; }
     .inspection-cal-chip:hover { filter: brightness(0.95); }
+    .cal-chip-line { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .cal-chip-inspector { font-weight: 700; }
+    .cal-chip-orders { font-size: 0.7rem; }
+    .cal-chip-notes { font-size: 0.68rem; font-style: italic; opacity: 0.8; }
     .inspection-cal-cell.is-today .inspection-cal-chip { background: #c8f0d2; color: #166534; }
     .inspection-cal-more { border: 0; background: transparent; color: var(--muted); font-size: 0.72rem; text-align: left; padding: 0 0.35rem; cursor: pointer; font-family: inherit; }
     .inspection-cal-more:hover { color: var(--primary); text-decoration: underline; }
@@ -3144,11 +3148,15 @@ document.getElementById("searchInput").placeholder = t("search");
         const label = d.getDate() === 1
           ? (lang === "vi" ? `1 thg ${d.getMonth() + 1}` : lang === "zh" ? `${d.getMonth() + 1}月1日` : `${d.toLocaleString("en", { month: "short" })} 1`)
           : d.getDate();
-        const MAX = 3;
+        const MAX = 2;
         const chips = list.slice(0, MAX).map(s => {
           const orderNums = (s.orders || []).map(o => o.order_number).join(", ");
           const tip = `${s.inspector} — ${orderNums}${s.notes ? "\n" + s.notes : ""}`;
-          return `<button type="button" class="inspection-cal-chip" data-cal-schedule="${s.id}" title="${esc(tip)}">${esc(s.inspector)} · ${esc(t("inspection_cal_orders_n", (s.orders || []).length))}</button>`;
+          return `<button type="button" class="inspection-cal-chip" data-cal-schedule="${s.id}" title="${esc(tip)}">
+            <span class="cal-chip-line cal-chip-inspector">${esc(s.inspector)}</span>
+            <span class="cal-chip-line cal-chip-orders">${esc(orderNums || "—")}</span>
+            ${s.notes ? `<span class="cal-chip-line cal-chip-notes">${esc(s.notes)}</span>` : ""}
+          </button>`;
         }).join("");
         const more = list.length > MAX
           ? `<button type="button" class="inspection-cal-more" data-cal-day="${iso}">${esc(t("inspection_cal_more", list.length - MAX))}</button>` : "";
