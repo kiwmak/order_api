@@ -847,6 +847,8 @@
     .inspection-day-item { border: 1px solid var(--border); border-radius: 10px; padding: 0.6rem 0.75rem; margin-bottom: 0.5rem; }
     .inspection-day-item-head { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; font-weight: 600; margin-bottom: 0.25rem; }
     .inspection-day-item-notes { color: var(--muted); font-size: 0.78rem; white-space: pre-wrap; margin-top: 0.25rem; }
+    tr.inspection-flash td, .inspection-day-item.inspection-flash { background: #fde68a !important; }
+    .toast { white-space: pre-line; max-height: 45vh; overflow-y: auto; }
     .inspection-day-empty { color: var(--muted); text-align: center; padding: 1rem 0; }
     @media (max-width: 768px) {
       .inspection-cal-cell { min-height: 58px; align-items: center; padding: 0.15rem; }
@@ -2954,14 +2956,26 @@ document.getElementById("searchInput").placeholder = t("search");
       return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
     }
 
+    // Tên khách theo số đơn, để đơn đã chọn vẫn hiện khi không nằm trong kết quả tìm
+    const inspectionOrderNames = new Map();
+
+    function inspectionOrderLines(orders) {
+      return (orders || []).map(o => `• ${o.order_number}${o.customer_name ? " – " + o.customer_name : ""}`).join("\n");
+    }
+
     function renderInspectionOrderOptions() {
       const list = document.getElementById("inspectionOrderOptions");
       if (!list) return;
-      if (!inspectionOrders.length) {
+      inspectionOrders.forEach(o => inspectionOrderNames.set(String(o.order_number || ""), o.customer_name));
+      const ordered = [
+        ...Array.from(selectedInspectionOrderNumbers, n => ({ order_number: n, customer_name: inspectionOrderNames.get(n) })),
+        ...inspectionOrders.filter(o => !selectedInspectionOrderNumbers.has(String(o.order_number || ""))),
+      ];
+      if (!ordered.length) {
         list.innerHTML = `<div style="padding:0.35rem;color:var(--muted);font-size:0.78rem;">${esc(t("inspection_no_orders"))}</div>`;
         return;
       }
-      list.innerHTML = inspectionOrders.map(order => {
+      list.innerHTML = ordered.map(order => {
         const number = String(order.order_number || "");
         const checked = selectedInspectionOrderNumbers.has(number) ? "checked" : "";
         const customer = order.customer_name ? `<span class="inspection-order-meta">${esc(order.customer_name)}</span>` : "";
@@ -3061,7 +3075,7 @@ document.getElementById("searchInput").placeholder = t("search");
           const actions = inspectionCanEdit() ? `
             <button type="button" class="btn btn-ghost inspection-action" data-edit-inspection="${schedule.id}" title="${esc(t("edit"))}">✎</button>
             <button type="button" class="btn btn-ghost inspection-action" data-delete-inspection="${schedule.id}" title="${esc(t("delete"))}">×</button>` : "—";
-          return `<tr class="${inspectionDayClass(inspectionDate)}">
+          return `<tr class="${inspectionDayClass(inspectionDate)}" data-schedule-row="${schedule.id}">
             ${index === 0 ? `<td rowspan="${schedules.length}">${esc(formatInspectionDate(inspectionDate))}</td>` : ""}
             <td>${orders || "—"}</td>
             <td>${esc(schedule.inspector)}</td>
@@ -3194,7 +3208,7 @@ document.getElementById("searchInput").placeholder = t("search");
             <button type="button" class="btn btn-ghost inspection-action" data-day-edit="${s.id}" title="${esc(t("edit"))}">✎</button>
             <button type="button" class="btn btn-ghost inspection-action" data-day-delete="${s.id}" title="${esc(t("delete"))}">×</button>
           </div>` : "";
-        return `<div class="inspection-day-item">
+        return `<div class="inspection-day-item" data-schedule-item="${s.id}">
           <div class="inspection-day-item-head"><span>${esc(s.inspector)}</span>${actions}</div>
           ${orders || "—"}
           ${s.notes ? `<div class="inspection-day-item-notes">${esc(s.notes)}</div>` : ""}
@@ -3233,6 +3247,23 @@ document.getElementById("searchInput").placeholder = t("search");
       renderInspectionScheduleRows();
     }
 
+    function revealInspectionSchedule(schedule) {
+      let selector = `#inspectionScheduleBody tr[data-schedule-row="${schedule.id}"]`;
+      if (inspectionView === "calendar") {
+        const [year, month] = schedule.inspection_date.split("-").map(Number);
+        inspectionCalYear = year;
+        inspectionCalMonth = month - 1;
+        renderInspectionCalendar();
+        openInspectionDayModal(schedule.inspection_date);
+        selector = `#inspectionDayList [data-schedule-item="${schedule.id}"]`;
+      }
+      const target = document.querySelector(selector);
+      if (!target) return;
+      target.classList.add("inspection-flash");
+      target.scrollIntoView({ block: "center", behavior: "smooth" });
+      setTimeout(() => target.classList.remove("inspection-flash"), 4000);
+    }
+
     function resetInspectionForm() {
       editingInspectionId = null;
       selectedInspectionOrderNumbers = new Set();
@@ -3255,18 +3286,26 @@ document.getElementById("searchInput").placeholder = t("search");
       document.getElementById("inspectionNotes").value = schedule.notes || "";
       selectedInspectionOrderNumbers = new Set((schedule.orders || []).map(order => order.order_number));
       document.getElementById("inspectionSubmit").textContent = t("inspection_save");
+      (schedule.orders || []).forEach(o => inspectionOrderNames.set(o.order_number, o.customer_name));
+      document.getElementById("inspectionOrderSearch").value = "";
+      renderInspectionOrderOptions();
+      document.getElementById("inspectionOrderOptions").scrollTop = 0;
       loadInspectionOrders("").catch(error => showToast(error.message, "error"));
       updateInspectionSelectedCount();
       openInspectionModal("inspectionScheduleModal");
     }
 
     async function deleteInspectionSchedule(scheduleId) {
-      if (!window.confirm(lang === "vi" ? "Xóa lịch kiểm hàng này?" : lang === "zh" ? "删除此验货日程？" : "Delete this inspection schedule?")) return;
+      const schedule = inspectionSchedules.find(item => item.id === scheduleId);
+      const info = schedule
+        ? `\n\n${formatInspectionDate(schedule.inspection_date)} – ${schedule.inspector}\n${inspectionOrderLines(schedule.orders)}`
+        : "";
+      if (!window.confirm((lang === "vi" ? "Xóa lịch kiểm hàng này?" : lang === "zh" ? "删除此验货日程？" : "Delete this inspection schedule?") + info)) return;
       try {
         const response = await authFetch(`/api/inspection-schedules/${scheduleId}`, { method: "DELETE" });
         const data = await response.json();
         if (!response.ok) throw new Error(data.detail || "Could not delete schedule");
-        showToast(lang === "vi" ? "Đã xóa lịch kiểm hàng." : "Inspection schedule deleted.");
+        showToast((lang === "vi" ? "Đã xóa lịch kiểm hàng." : lang === "zh" ? "已删除验货日程。" : "Inspection schedule deleted.") + info);
         await loadInspectionSchedules();
       } catch (error) {
         showToast(error.message || "Could not delete schedule", "error");
@@ -4435,10 +4474,12 @@ document.getElementById("searchInput").placeholder = t("search");
           const detail = Array.isArray(data.detail) ? data.detail.map(issue => issue.msg).join(", ") : data.detail;
           throw new Error(detail || "Could not save inspection schedule");
         }
-        showToast(lang === "vi" ? "Đã lưu lịch kiểm hàng." : "Inspection schedule saved.");
+        showToast(`${lang === "vi" ? "Đã lưu lịch kiểm hàng." : lang === "zh" ? "已保存验货日程。" : "Inspection schedule saved."}\n${formatInspectionDate(data.inspection_date)} – ${data.inspector}\n${inspectionOrderLines(data.orders)}`);
         resetInspectionForm();
         closeInspectionModal("inspectionScheduleModal");
+        document.getElementById("inspectionScheduleSearch").value = ""; // bộ lọc cũ có thể che mất đơn
         await loadInspectionSchedules();
+        revealInspectionSchedule(data);
       } catch (error) {
         showToast(error.message || "Could not save inspection schedule", "error");
       } finally {
